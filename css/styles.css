@@ -950,6 +950,13 @@ body {
   outline: none;
 }
 
+.token-presentation {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
 .comment-row {
   display: flex;
   gap: 8px;

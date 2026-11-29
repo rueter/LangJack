@@ -9,6 +9,7 @@ import { sortMiscSegments } from './conllu-parser.js';
 import { formatGloss } from './gloss-format.js';
 import { parseFeats, featsToString } from './conllu-enhance.js';
 import { oneLine } from './text-spaces.js';
+import { getPresentation, convertText } from './presentation.js';
 
 /** A token made only of punctuation or symbols (the analyzer's own isPunct flag covers just a few marks). */
 const isPunctForm = (form) => /^[\p{P}\p{S}]+$/u.test(form || '');
@@ -65,9 +66,11 @@ export class ConlluExporter {
    * @param {string} [language=null] - Default language code for generation
    * @param {string} [comment=''] - One comment for the sentences that have none of their own (sentence.comment): written
    *   as `# comment = ...` after the translation lines, straight before the first token row
+   * @param {{ presentations?: string[], lang?: string }} [options] - presentations: ids of the second representations of the
+   *   text to write (`# text_ipa = ...`, see presentation.js) where the sentence's language (sentence.lang, else lang) has them
    * @returns {string} CoNLL-U formatted text
    */
-  static export(sentences, translations = [], language = null, comment = '') {
+  static export(sentences, translations = [], language = null, comment = '', options = {}) {
     if (!sentences || sentences.length === 0) return '';
 
     const lines = [];
@@ -78,6 +81,14 @@ export class ConlluExporter {
       // one line, and never more than one space between the words (a tab is a space too)
       const sentText = oneLine(sent.text);
       lines.push(`# text = ${sentText}`);
+
+      // Second representations of the text, straight after it: # text_ipa = ...
+      for (const id of (options && options.presentations) || []) {
+        const def = getPresentation(sent.lang || (options && options.lang) || language, id);
+        if (!def) continue;
+        const shown = oneLine(convertText(def, sentText));
+        if (shown) lines.push(`# ${def.field} = ${shown}`);
+      }
 
       // Translation comments: e.g. # text_en = ..., # text_fin = ...
       const trList = (sent.translations && sent.translations.length > 0)

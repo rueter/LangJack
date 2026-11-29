@@ -12,16 +12,26 @@
  */
 
 import { stripGuessTags } from './tag-mapper.js';
+import { getPresentation, convertText } from './presentation.js';
+
+/** The presentations (second representations) asked for that the language has: [{ def }] */
+function chosenPresentations(options) {
+  const lang = options && options.lang;
+  return ((options && options.presentations) || []).map(id => getPresentation(lang, id)).filter(Boolean);
+}
 
 export class InterlinearExporter {
   /**
    * Generates plain text interlinear lines.
    * @param {Array<Object>} sentences
    * @param {Array<Object>} translations
+   * @param {{ presentations?: string[], lang?: string }} [options] - second representations (see presentation.js): each adds
+   *   a line under the original text and one under the word forms
    * @returns {string}
    */
-  static exportPlainText(sentences, translations = []) {
+  static exportPlainText(sentences, translations = [], options = {}) {
     if (!sentences || sentences.length === 0) return '';
+    const shown = chosenPresentations(options);
 
     const outputBlocks = [];
 
@@ -31,10 +41,12 @@ export class InterlinearExporter {
 
       // a. Original text
       blockLines.push(`a. Original:     ${sent.text || ''}`);
+      for (const def of shown) blockLines.push(`   ${def.label}:`.padEnd(17) + convertText(def, sent.text || ''));
 
       // b. Individual word forms (tab-separated)
       const forms = tokens.map(t => t.form || '').join('\t');
       blockLines.push(`b. Word form:    ${forms}`);
+      for (const def of shown) blockLines.push(`   ${def.label}:`.padEnd(17) + tokens.map(t => convertText(def, t.form || '')).join('\t'));
 
       // c. Selected morphology (tab-separated)
       const morphs = tokens.map(t => {
@@ -72,10 +84,12 @@ export class InterlinearExporter {
    * Word and LibreOffice parse this directly into a clean, aligned table without column overflow.
    * @param {Array<Object>} sentences
    * @param {Array<Object>} translations
+   * @param {{ presentations?: string[], lang?: string }} [options] - second representations, as in exportPlainText
    * @returns {string} HTML string
    */
-  static exportHTML(sentences, translations = []) {
+  static exportHTML(sentences, translations = [], options = {}) {
     if (!sentences || sentences.length === 0) return '';
+    const shown = chosenPresentations(options);
 
     let html = `<div style="font-family: Calibri, 'Times New Roman', serif; font-size: 11pt; line-height: 1.4;">`;
 
@@ -86,6 +100,9 @@ export class InterlinearExporter {
       
       // Line a: Original text
       html += `<p style="font-weight: bold; margin-bottom: 6pt;"><strong>(a) Original:</strong> <em>${escapeHtml(sent.text || '')}</em></p>`;
+      for (const def of shown) {
+        html += `<p style="margin: 0 0 6pt 0;"><strong>(a) ${escapeHtml(def.label)}:</strong> ${escapeHtml(convertText(def, sent.text || ''))}</p>`;
+      }
 
       // Interlinear Table for lines b, c, d
       html += `<table style="border-collapse: collapse; margin-bottom: 8pt; width: auto;">`;
@@ -96,6 +113,15 @@ export class InterlinearExporter {
         html += `<td style="padding: 2pt 8pt; font-weight: bold; vertical-align: top; border-bottom: 1px solid #ddd;">${escapeHtml(t.form || '')}</td>`;
       });
       html += `</tr>`;
+
+      // Rows b': the same word forms in each second representation
+      for (const def of shown) {
+        html += `<tr><td style="font-weight: bold; color: #555; padding-right: 12pt; vertical-align: top;">(b) ${escapeHtml(def.label)}:</td>`;
+        tokens.forEach(t => {
+          html += `<td style="padding: 2pt 8pt; vertical-align: top; border-bottom: 1px solid #ddd;">${escapeHtml(convertText(def, t.form || ''))}</td>`;
+        });
+        html += `</tr>`;
+      }
 
       // Row c: Morphology
       html += `<tr><td style="font-weight: bold; color: #555; padding-right: 12pt; vertical-align: top;">(c) Morph:</td>`;

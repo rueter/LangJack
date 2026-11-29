@@ -19,6 +19,9 @@ import { InterlinearExporter } from '../services/interlinear-exporter.js';
 import { VerddExporter } from '../services/verdd-exporter.js';
 import { storageService } from '../services/storage-service.js';
 import { tabsToSpaces } from '../services/text-spaces.js';
+import {
+  loadBundledPresentations, parsePresentation, registerPresentation, presentationsFor, getPresentation, convertText, PresentationError
+} from '../services/presentation.js';
 import { TagMapper, POS_TO_UPOS, UPOS_TO_POS, stripGuessTags } from '../services/tag-mapper.js';
 import { dependencyService } from '../services/dependency-service.js';
 import { DependencyVisualizer } from '../services/dependency-visualizer.js';
@@ -97,6 +100,8 @@ export class WorkbenchApp {
     this.sentences = [];
     this.translations = [{ id: 1, lang: 'eng', text: '' }];
     this.comment = '';          // the single `# comment = ...` line, after the translations in the CoNLL-U export
+    this.presentationOn = {};   // 'myv:ipa' -> true: the second representations the user asked for (see presentation.js)
+    this.userPresentations = []; // [{ name, text }] presentation files the user added, kept in the browser
     this.srcLang = 'myv';
     this.targetLang = 'all';
     this.activeExportTab = 'conllu';
@@ -244,6 +249,7 @@ export class WorkbenchApp {
       this.syncSourceLanguagesFromDictionary();
       await treebankService.init();
       this.updateTreebankUI();
+      await this.initPresentations();
 
       // Restore saved settings or session
       const savedSrc = await storageService.getSetting('ui_src_lang', 'myv');
@@ -355,6 +361,9 @@ export class WorkbenchApp {
     this.translationsList = document.getElementById('translationsList');
     this.addTranslationBtn = document.getElementById('addTranslationBtn');
     this.commentInput = document.getElementById('sentenceCommentInput');
+    this.presentationChoices = document.getElementById('presentationChoices');
+    this.presentationFileInput = document.getElementById('presentationFileInput');
+    this.presentationStatus = document.getElementById('presentationStatus');
 
     // Export elements
     this.exportTabs = document.querySelectorAll('.export-tab');
@@ -500,6 +509,8 @@ export class WorkbenchApp {
     this.addTranslationBtn.addEventListener('click', () => {
       this.addTranslationRow();
     });
+
+    this.presentationFileInput?.addEventListener('change', (e) => this.handlePresentationFile(e));
 
     this.commentInput?.addEventListener('input', (e) => {
       this.comment = e.target.value;
@@ -669,6 +680,9 @@ export class WorkbenchApp {
     if (this.srcLangSelect) this.srcLangSelect.value = newLang;
     if (this.inputTextLangSelect) this.inputTextLangSelect.value = newLang;
     this.updateInputAnalyzerBadge();
+    this.renderPresentationOptions();
+    this.renderInterlinear();
+    this.updateExports();
 
     await storageService.setSetting('ui_src_lang', this.srcLang);
     this.showToast(`Switched input text language to ${getLangDisplayName(newLang)} (${newLang.toUpperCase()}). Loading analyzer...`, 'info');
@@ -787,6 +801,7 @@ export class WorkbenchApp {
     if (!sample) return;
 
     this.srcLang = sample.src;
+    this.renderPresentationOptions();
     this.targetLang = sample.tgt || 'all';
 
     if (this.srcLangSelect) this.srcLangSelect.value = this.srcLang;
@@ -1160,6 +1175,14 @@ export class WorkbenchApp {
     formValue.textContent = tok.form;
     formRow.append(formLabel, formValue);
     card.appendChild(formRow);
+    for (const def of this.activePresentations()) {
+      const shown = convertText(def, tok.form || '');
+      if (!shown || shown === tok.form) continue;
+      const line = document.createElement('div');
+      line.className = 'token-presentation';
+      line.textContent = `${def.label}: ${shown}`;
+      card.appendChild(line);
+    }
 
     // If punctuation, keep minimal
     if (tok.isPunct) {
@@ -1852,6 +1875,102 @@ export class WorkbenchApp {
     });
   }
 
+  // --- Presentations: second representations of the text (IPA ...), see js/services/presentation.js ---
+
+  /** Registers the bundled presentations and the ones the user added, and restores which are switched on. */
+  async initPresentations() {
+    try {
+      await loadBundledPresentations();
+      this.userPresentations = (await storageService.getSetting('presentations_user', [])) || [];
+      for (const entry of this.userPresentations) {
+        try { registerPresentation(parsePresentation(entry.text, entry.name)); } catch (e) { console.warn('Presentation skipped:', e.message); }
+      }
+      this.presentationOn = (await storageService.getSetting('ui_presentations', {})) || {};
+    } catch (e) {
+      console.warn('Presentations unavailable:', e.message);
+    }
+    this.syncPresentationExportOptions();
+    this.renderPresentationOptions();
+  }
+
+  /** The presentations of the source language that are switched on. */
+  activePresentations() {
+    return presentationsFor(this.srcLang).filter(def => this.presentationOn[`${def.lang}:${def.id}`]);
+  }
+
+  presentationExportOptions() {
+    return { presentations: this.activePresentations().map(def => def.id), lang: this.srcLang };
+  }
+
+  /** The treebank files carry the presentations that are on, for the language of each saved sentence. */
+  syncPresentationExportOptions() {
+    const ids = Object.keys(this.presentationOn).filter(k => this.presentationOn[k]).map(k => k.split(':')[1]);
+    treebankService.exportOptions = { presentations: [...new Set(ids)] };
+  }
+
+  renderPresentationOptions() {
+    if (!this.presentationChoices) return;
+    this.presentationChoices.replaceChildren();
+    const defs = presentationsFor(this.srcLang);
+    if (defs.length === 0) {
+      const none = document.createElement('span');
+      none.style.color = 'var(--text-muted)';
+      none.textContent = `(none defined for ${this.srcLang})`;
+      this.presentationChoices.appendChild(none);
+      return;
+    }
+    for (const def of defs) {
+      const key = `${def.lang}:${def.id}`;
+      const label = document.createElement('label');
+      label.style.cssText = 'cursor: pointer; display: inline-flex; align-items: center; gap: 6px;';
+      label.title = `${def.description || def.label} – CoNLL-U: # ${def.field} = …`;
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !!this.presentationOn[key];
+      box.addEventListener('change', async () => {
+        this.presentationOn[key] = box.checked;
+        this.syncPresentationExportOptions();
+        await storageService.setSetting('ui_presentations', this.presentationOn);
+        this.renderInterlinear();
+        this.updateExports();
+      });
+      label.append(box, document.createTextNode(`${def.label} (${def.field})`));
+      this.presentationChoices.appendChild(label);
+    }
+  }
+
+  /** A presentation file the user chose: checked (it must parse), registered and kept in the browser. */
+  async handlePresentationFile(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const def = parsePresentation(text, file.name);
+      const old = getPresentation(def.lang, def.id);
+      if (old && old.bundled && !this.confirmAction(`"${def.label}" for ${def.lang} comes with LangJack. Replace it with your file?`)) return;
+      registerPresentation(def);
+      this.userPresentations = this.userPresentations.filter(e => e.name !== file.name);
+      this.userPresentations.push({ name: file.name, text });
+      await storageService.setSetting('presentations_user', this.userPresentations);
+      this.presentationOn[`${def.lang}:${def.id}`] = true;
+      this.syncPresentationExportOptions();
+      await storageService.setSetting('ui_presentations', this.presentationOn);
+      this.renderPresentationOptions();
+      this.renderInterlinear();
+      this.updateExports();
+      const msg = `Added ${def.label} for ${def.lang} (${def.rules.length} rules, written as # ${def.field}).`;
+      if (this.presentationStatus) this.presentationStatus.textContent = msg;
+      this.showToast(msg + (def.lang === this.srcLang ? '' : ` It shows when the text language is ${def.lang}.`), 'success');
+    } catch (err) {
+      const msg = err instanceof PresentationError ? err.message : `Could not read the presentation file: ${err.message}`;
+      if (this.presentationStatus) this.presentationStatus.textContent = msg;
+      this.showToast(msg, 'error');
+    } finally {
+      input.value = '';
+    }
+  }
+
   /** Sets the single comment and shows it in its field. */
   setComment(text) {
     this.comment = text || '';
@@ -1983,15 +2102,17 @@ export class WorkbenchApp {
     if (paradigmOptions) paradigmOptions.style.display = this.activeExportTab === 'paradigm' ? 'flex' : 'none';
     const cg3Options = document.getElementById('cg3Options');
     if (cg3Options) cg3Options.style.display = this.activeExportTab === 'cg3' ? 'flex' : 'none';
+    const presentationOptions = document.getElementById('presentationOptions');
+    if (presentationOptions) presentationOptions.style.display = (this.activeExportTab === 'conllu' || this.activeExportTab === 'interlinear') ? 'flex' : 'none';
 
     if (this.activeExportTab === 'conllu') {
       if (this.exportScope === 'accumulated' && treebankService.getCount() > 0) {
         output = treebankService.generateCombinedConllu();
       } else {
-        output = ConlluExporter.export(this.sentences, this.translations, null, this.comment);
+        output = ConlluExporter.export(this.sentences, this.translations, null, this.comment, this.presentationExportOptions());
       }
     } else if (this.activeExportTab === 'interlinear') {
-      output = InterlinearExporter.exportPlainText(this.sentences, this.translations);
+      output = InterlinearExporter.exportPlainText(this.sentences, this.translations, this.presentationExportOptions());
     } else if (this.activeExportTab === 'verdd') {
       output = VerddExporter.exportBlock(this.sentences, this.translations, this.srcLang, this.targetLang);
     } else if (this.activeExportTab === 'hfstol') {
@@ -2156,8 +2277,8 @@ export class WorkbenchApp {
 
   handleCopyHtmlTable() {
     // Specifically for MS Word & LibreOffice Writer: copies formatted HTML table
-    const html = InterlinearExporter.exportHTML(this.sentences, this.translations);
-    const plain = InterlinearExporter.exportPlainText(this.sentences, this.translations);
+    const html = InterlinearExporter.exportHTML(this.sentences, this.translations, this.presentationExportOptions());
+    const plain = InterlinearExporter.exportPlainText(this.sentences, this.translations, this.presentationExportOptions());
 
     try {
       const blobHtml = new Blob([html], { type: 'text/html' });
@@ -2189,10 +2310,10 @@ export class WorkbenchApp {
     let mime = 'text/plain';
 
     if (this.activeExportTab === 'conllu') {
-      content = ConlluExporter.export(this.sentences, this.translations, null, this.comment);
+      content = ConlluExporter.export(this.sentences, this.translations, null, this.comment, this.presentationExportOptions());
       filename = `annotated_${this.srcLang}.conllu`;
     } else if (this.activeExportTab === 'interlinear') {
-      content = InterlinearExporter.exportPlainText(this.sentences, this.translations);
+      content = InterlinearExporter.exportPlainText(this.sentences, this.translations, this.presentationExportOptions());
       filename = `interlinear_${this.srcLang}.txt`;
     } else if (this.activeExportTab === 'verdd') {
       content = VerddExporter.exportXML(this.sentences, this.translations, this.srcLang, this.targetLang);

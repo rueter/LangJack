@@ -1,0 +1,82 @@
+; Erzya (Cyrillic) -> IPA.   Format: see the top of js/services/presentation.js
+; The examples this was written from, and is checked against, are in misc/myv_ipa_conversion.tsv
+;
+; Where the examples say nothing, the rule is the plain letter value and is marked "no example" in the note.
+; Not covered (left as they are): letters that Erzya does not use.
+@lang	myv
+@id	ipa
+@label	IPA
+@field	text_ipa
+@description	Erzya in Cyrillic, as IPA (broad: palatalization written ʲ)
+@letters	\p{Script=Cyrillic}\u0301
+@lowercase	yes
+@alphabet	абвгдеёжзийклмнопрстуфхцчшщъыьэюя
+@class	V	аоуэыяеёюи
+@class	IOT	яеёюи
+from	to	left	right	note
+; 1. Word-level exceptions (a stem at the start of a word; these are not general rules)
+тпр	ʙ	#		one-off: the adverb тпруав 'to outside'
+копёр	kopʲor	#		the only known case of a non-dental before ё that is palatalized (a regular п before ё stays p)
+; 2. я е ё ю at the start of a word, after a vowel or after ъ are j + vowel; и only after a vowel or ъ
+я	jа	#|{V}|ъ		ялга, ваямс
+е	jе	#|{V}|ъ		теемс
+ё	jо	#|{V}|ъ		no example
+ю	jу	#|{V}|ъ		ютко
+и	jи	{V}|ъ		ваи, теи; word-initial и stays i
+; 3. дь зь ль нь рь сь ть ць, and the same consonants before я е ё ю и, are palatalized
+д	dʲ		{IOT}|ь	пыхадемс
+з	zʲ		{IOT}|ь	no example
+л	lʲ		{IOT}|ь	паля, пель, велесэ
+н	nʲ		{IOT}|ь	кемень, сынь, ловонь
+р	rʲ		{IOT}|ь	no example
+с	sʲ		{IOT}|ь	сеське, сюдомс, синдемс
+т	tʲ		{IOT}|ь	теемс
+ц	t͡sʲ		{IOT}|ь	no example (the note in the examples file: ць->t͡sʲ)
+; н before a palatalized consonant is nʲ too (синдемс)
+н	nʲ		(?:t͡s|.)ʲ	синдемс
+; р before a palatalized dental is palatalized too (phonetic): парсемс parʲsʲems. This merges homographs that differ phonematically
+; (парамс + -семс: parsʲems, but парямс + -семс: parʲsʲems); telling those apart needs a manual edit. л is not treated this way.
+р	rʲ		(?:t͡s|[dzsnt])ʲ	парсемс (phonetic)
+; Known homographs for a later manual edit (same relation in every pair; the converter gives the phonetic form for all of them):
+;   парамс 'bellow; cry out' != парямс 'hit oneself with a sauna whisk': both give парсемс, parsʲems vs parʲsʲems
+;   марамс != марямс -> марсемс;  морамс != морямс -> морсемс;  карамс != карямс -> карсемс
+; 4. в is v at the start of a word and after a consonant, β after a vowel (ваз, лов, ловонь, тпруав)
+в	β	{V}		лов, ловонь
+в	v			ваз, вый, вий, велесэ
+; 5. vowels (ы is ɪ; э and е both e); и after the hard consonants ж ч ш is ɪ
+и	ɪ	[жчш]		панжи, лайши, учи: ж, ч, ш are hard, therefore ɪ
+а	a
+о	o
+у	u
+э	e
+ы	ɪ
+е	e
+ё	o
+ю	u
+я	a
+и	i
+; 6. consonants
+б	b			no example
+г	g			ялга
+д	d			ды
+ж	ʒ			кенже
+з	z			ваз
+к	k
+л	l			ялга
+м	m
+н	n			кыжнэмс
+п	p
+р	r
+с	s			сеске
+т	t
+ф	f			no example
+х	x			пыхадемс
+ц	t͡s			no example
+ч	t͡ʃ			венч
+ш	ʃ			ашо
+щ	ʃtʲ			щупамс (for now)
+й	j			вый
+; 7. the soft and hard signs and the stress mark write nothing
+ь				the soft sign: only marks the palatalization written above
+ъ				the hard sign
+́				stress mark (dictionary spelling)

@@ -349,6 +349,17 @@
           </div>
         </div>
 
+        <!-- Second representations of the text (presentations: IPA ...), shown for the CoNLL-U and interlinear tabs -->
+        <div id="presentationOptions" style="display: none; margin-bottom: 8px; font-size: 13px; gap: 6px 14px; flex-wrap: wrap; align-items: center;">
+          <span style="font-weight: 700;" title="Another way of writing the text, defined for the language in a presentation file (js/presentations/myv_ipa.tsv is the model). CoNLL-U gets it as # text_ipa = ... after # text; the interlinear output as an extra line.">🔤 Second representation:</span>
+          <span id="presentationChoices" style="display: inline-flex; gap: 6px 14px; flex-wrap: wrap; align-items: center;"></span>
+          <label class="btn btn-secondary btn-sm" style="cursor: pointer; margin: 0;" title="Add a presentation you wrote for a language: a tab-separated file of ordered rewrite rules (format at the top of js/services/presentation.js). It is kept in this browser.">
+            + Add presentation file…
+            <input type="file" id="presentationFileInput" accept=".tsv,.txt" style="display: none;">
+          </label>
+          <span id="presentationStatus" style="font-size: 11px; color: var(--text-muted);"></span>
+        </div>
+
         <!-- Options of export tab 5 (CG3), shown only there -->
         <div id="cg3Options" style="display: none; margin-bottom: 8px; font-size: 13px; gap: 6px 18px; flex-wrap: wrap; align-items: center;">
           <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="As vislcg3 -t: every reading carries the rules that selected, mapped or changed it, as RULE:line number in the grammar file (for example SELECT:123). The readings the rules removed are shown too, with a ; in front, each with the rule that removed it.">

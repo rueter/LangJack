@@ -15,6 +15,9 @@ export class TreebankService {
   constructor() {
     this.treebanks = []; // Array of accumulated treebank records
     this.isLoaded = false;
+    // what the CoNLL-U exports carry besides the treebanks: { presentations: ['ipa'] } writes `# text_ipa = ...` for the
+    // sentences whose language has that presentation (set by the page from its Second representation choices)
+    this.exportOptions = {};
   }
 
   /**
@@ -277,18 +280,19 @@ export class TreebankService {
    * Generates a single combined CoNLL-U string containing all accumulated treebanks in order.
    * @returns {string}
    */
-  generateCombinedConllu() {
+  generateCombinedConllu(options = this.exportOptions) {
     if (this.treebanks.length === 0) return '';
 
     const sentences = this.treebanks.map(tb => ({
       sent_id: tb.sent_id,
+      lang: tb.srcLang,
       text: tb.text,
       tokens: tb.tokens,
       translations: tb.translations,
       comment: tb.comment || ''
     }));
 
-    return ConlluExporter.export(sentences, null);
+    return ConlluExporter.export(sentences, null, null, '', options);
   }
 
   /**
@@ -296,15 +300,16 @@ export class TreebankService {
    * @param {Object} treebank
    * @returns {string}
    */
-  generateSingleConllu(treebank) {
+  generateSingleConllu(treebank, options = this.exportOptions) {
     if (!treebank) return '';
     return ConlluExporter.export([{
       sent_id: treebank.sent_id,
+      lang: treebank.srcLang,
       text: treebank.text,
       tokens: treebank.tokens,
       translations: treebank.translations,
       comment: treebank.comment || ''
-    }], null);
+    }], null, null, '', options);
   }
 
   /**
