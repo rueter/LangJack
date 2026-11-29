@@ -16,6 +16,11 @@
  *   @lowercase   yes                       words are lower-cased before the rules (default yes)
  *   @alphabet    абвгд...                  every letter of the writing system, for testCombinations (optional)
  *   @class       V   аоуэыяеёюи            a name for a set of letters, used as {V} below
+ *   @when        ^лемма\+Hom2(\+|$)         the rules that follow apply only when the analysis the user chose for the word
+ *                                          (its raw form, lemma+Tag+Tag) matches this regular expression, until the next
+ *                                          @when; a bare `@when` ends the condition. Homographs are told apart this way (+Hom1,
+ *                                          +Hom2 ...). With no analysis (plain text) such rules are skipped. Put them before
+ *                                          the general rule whose result they change.
  *   from <TAB> to <TAB> left <TAB> right <TAB> note        one rewrite rule per line
  *
  * `from` is the text to replace (it may hold {CLASS}), `to` what it becomes (empty or left out: the text is deleted). `left` and `right` are
@@ -41,6 +46,7 @@ export function parsePresentation(text, source = '') {
     lang: '', id: '', label: '', field: '', description: '', letters: '\\p{L}\\p{M}', lowercase: true, alphabet: '',
     classes: {}, rules: [], source
   };
+  let when = null;
   const lines = String(text == null ? '' : text).replace(/^﻿/, '').split(/\r?\n/);
   let first = true;
   lines.forEach((raw, idx) => {
@@ -57,6 +63,15 @@ export function parsePresentation(text, source = '') {
         case 'field': def.field = val; break;
         case 'description': def.description = val; break;
         case 'letters': def.letters = val; break;
+        case 'when': {
+          if (!val) { when = null; break; }
+          try {
+            when = new RegExp(val, 'u');
+          } catch (e) {
+            throw new PresentationError(`@when is not a valid regular expression: ${e.message}`, n, source);
+          }
+          break;
+        }
         case 'alphabet': def.alphabet = val.replace(/\s+/g, ''); break;
         case 'lowercase': def.lowercase = !/^(no|false|0)$/i.test(val); break;
         case 'class': {
@@ -74,7 +89,7 @@ export function parsePresentation(text, source = '') {
       first = false;
       if (cols[0].trim().toLowerCase() === 'from' && (cols[1] || '').trim().toLowerCase() === 'to') return;
     }
-    def.rules.push({ from: cols[0], to: cols[1] || '', left: (cols[2] || '').trim(), right: (cols[3] || '').trim(), note: (cols[4] || '').trim(), line: n });
+    def.rules.push({ from: cols[0], to: cols[1] || '', left: (cols[2] || '').trim(), right: (cols[3] || '').trim(), note: (cols[4] || '').trim(), line: n, when });
   });
   if (!def.lang) throw new PresentationError('no @lang', null, source);
   if (!def.id) throw new PresentationError('no @id', null, source);
@@ -122,21 +137,54 @@ function compile(def) {
   }
 }
 
-/** One word through the rules. */
-export function convertWord(def, word) {
+/** One word through the rules. `reading` is the raw analysis the user chose for it (lemma+Tag+...), for @when rules. */
+export function convertWord(def, word, reading = null) {
   let w = def.lowercase ? String(word).toLowerCase() : String(word);
-  for (const rule of def.rules) w = w.replace(rule.re, () => rule.to);
+  for (const rule of def.rules) {
+    if (rule.when && !(reading && rule.when.test(reading))) continue;
+    w = w.replace(rule.re, () => rule.to);
+  }
   return w;
 }
 
-/** A text through the rules, word by word; whatever is not a word (spaces, punctuation, other scripts) stays. */
-export function convertText(def, text) {
-  return String(text == null ? '' : text).replace(def.wordRe, (word) => convertWord(def, word));
+/**
+ * A text through the rules, word by word; whatever is not a word (spaces, punctuation, other scripts) stays. With
+ * `reading`, the analysis chosen for the text (a single word): the @when rules that match it apply.
+ */
+export function convertText(def, text, reading = null) {
+  return String(text == null ? '' : text).replace(def.wordRe, (word) => convertWord(def, word, reading));
+}
+
+/** The raw analysis the user has chosen for a token (a custom one first), or null. */
+export function readingOf(token) {
+  const r = token && (token.customReading || token.selectedReading);
+  return (r && (r.raw || r.cleanRaw)) || null;
+}
+
+/**
+ * A sentence through the rules, each of its tokens with the analysis chosen for it, so that a homograph is written as
+ * its reading says. The tokens are looked for in the text in order; whatever lies between them is converted without
+ * a reading.
+ */
+export function convertSentence(def, text, tokens) {
+  const src = String(text == null ? '' : text);
+  if (!tokens || !tokens.length) return convertText(def, src);
+  let out = '';
+  let cursor = 0;
+  for (const tok of tokens) {
+    const form = (tok && tok.form) || '';
+    const at = form ? src.indexOf(form, cursor) : -1;
+    if (at < 0) continue;
+    out += convertText(def, src.slice(cursor, at)) + convertText(def, form, readingOf(tok));
+    cursor = at + form.length;
+  }
+  return out + convertText(def, src.slice(cursor));
 }
 
 /**
  * Checks a presentation against a table of examples: tab-separated, the written form first and the wanted result
- * second (a header row "lit<TAB>ipa..." and further columns are ignored). Returns what failed.
+ * second, then a note, then (optional) the raw analysis chosen for the word, for @when rules (a header row
+ * "lit<TAB>ipa..." is skipped). Returns what failed.
  * @returns {{ total: number, ok: number, failures: Array<{ lit: string, expected: string, got: string, note: string }> }}
  */
 export function checkPresentation(def, examplesText) {
@@ -150,8 +198,9 @@ export function checkPresentation(def, examplesText) {
     seenRow = true;
     if (header || cols.length < 2 || !cols[0].trim()) continue;
     total++;
-    const got = convertText(def, cols[0].trim());
-    if (got !== cols[1].trim()) failures.push({ lit: cols[0].trim(), expected: cols[1].trim(), got, note: (cols[2] || '').trim() });
+    const reading = (cols[3] || '').trim() || null;
+    const got = convertText(def, cols[0].trim(), reading);
+    if (got !== cols[1].trim()) failures.push({ lit: cols[0].trim(), expected: cols[1].trim(), got, note: (cols[2] || '').trim(), reading });
   }
   return { total, ok: total - failures.length, failures };
 }

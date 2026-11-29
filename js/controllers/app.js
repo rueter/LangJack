@@ -20,7 +20,7 @@ import { VerddExporter } from '../services/verdd-exporter.js';
 import { storageService } from '../services/storage-service.js';
 import { tabsToSpaces } from '../services/text-spaces.js';
 import {
-  loadBundledPresentations, parsePresentation, registerPresentation, presentationsFor, getPresentation, convertText, PresentationError
+  loadBundledPresentations, parsePresentation, registerPresentation, presentationsFor, getPresentation, convertText, readingOf, PresentationError
 } from '../services/presentation.js';
 import { TagMapper, POS_TO_UPOS, UPOS_TO_POS, stripGuessTags } from '../services/tag-mapper.js';
 import { dependencyService } from '../services/dependency-service.js';
@@ -1176,7 +1176,7 @@ export class WorkbenchApp {
     formRow.append(formLabel, formValue);
     card.appendChild(formRow);
     for (const def of this.activePresentations()) {
-      const shown = convertText(def, tok.form || '');
+      const shown = convertText(def, tok.form || '', readingOf(tok));
       if (!shown || shown === tok.form) continue;
       const line = document.createElement('div');
       line.className = 'token-presentation';

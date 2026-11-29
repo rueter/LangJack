@@ -34,6 +34,13 @@ from	to	left	right	note
 ц	t͡sʲ		{IOT}|ь	no example (the note in the examples file: ць->t͡sʲ)
 ; н before a palatalized consonant is nʲ too (синдемс)
 н	nʲ		(?:t͡s|.)ʲ	синдемс
+; Homographs told apart by the analysis the user chose (@when, see presentation.js). The rule after them gives the phonetic form;
+; where the chosen reading is the other homograph, р is left alone before the soft dental. They come before that rule.
+@when	^[пкм]?арсемс\+Hom2(?:\+|$)
+р	r		(?:t͡s|[dzsnt])ʲ	арсемс, карсемс, марсемс, парсемс +Hom2: arsʲems ... (+Hom1 arʲsʲems ... is the general rule)
+@when	^морсемс\+Hom1(?:\+|$)
+р	r		(?:t͡s|[dzsnt])ʲ	морсемс +Hom1 morsʲems (+Hom2 morʲsʲems is the general rule)
+@when
 ; р before a palatalized dental is palatalized too (phonetic): парсемс parʲsʲems. This merges homographs that differ phonematically
 ; (парамс + -семс: parsʲems, but парямс + -семс: parʲsʲems); telling those apart needs a manual edit. л is not treated this way.
 р	rʲ		(?:t͡s|[dzsnt])ʲ	парсемс (phonetic)

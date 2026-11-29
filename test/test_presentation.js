@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 import {
-  parsePresentation, convertText, checkPresentation, testCombinations, registerPresentation, clearPresentations, presentationsFor,
+  parsePresentation, convertText, convertSentence, readingOf, checkPresentation, testCombinations, registerPresentation, clearPresentations, presentationsFor,
   present, loadBundledPresentations, PresentationError
 } from '../js/services/presentation.js';
 import { ConlluExporter } from '../js/services/conllu-exporter.js';
@@ -59,6 +59,44 @@ console.log('--- combinations of letters (what the examples do not cover) ---');
   assert.deepStrictEqual(three.gaps, []);
 }
 console.log('✓ combinations');
+
+console.log('--- homographs told apart by the chosen analysis (@when) ---');
+{
+  const raw = (lemma, hom, rest = 'V+Inf') => `${lemma}${hom ? `+${hom}` : ''}+${rest}`;
+  const out = (w, r) => convertText(myv, w, r);
+  assert.strictEqual(out('парсемс', raw('парсемс', 'Hom1')), 'parʲsʲems');
+  assert.strictEqual(out('парсемс', raw('парсемс', 'Hom2')), 'parsʲems');
+  assert.strictEqual(out('морсемс', raw('морсемс', 'Hom1')), 'morsʲems');
+  assert.strictEqual(out('морсемс', raw('морсемс', 'Hom2')), 'morʲsʲems');
+  // another form of the same verb follows its reading
+  assert.strictEqual(out('парсесть', 'парсемс+Hom1+V+Ind+Prt1+ScPl3'), 'parʲsʲestʲ');
+  assert.strictEqual(out('парсесть', 'парсемс+Hom2+V+Ind+Prt1+ScPl3'), 'parsʲestʲ');
+  // no reading, or a reading without a Hom tag, or another lemma: the general (phonetic) rule
+  assert.strictEqual(out('парсемс', null), 'parʲsʲems');
+  assert.strictEqual(out('парсемс', raw('парсемс', null)), 'parʲsʲems');
+  assert.strictEqual(out('морсемс', null), 'morʲsʲems');
+  for (const [lemma, hom1, hom2] of [['арсемс', 'arʲsʲems', 'arsʲems'], ['карсемс', 'karʲsʲems', 'karsʲems'], ['марсемс', 'marʲsʲems', 'marsʲems']]) {
+    assert.strictEqual(out(lemma, raw(lemma, 'Hom1')), hom1, `${lemma} +Hom1`);
+    assert.strictEqual(out(lemma, raw(lemma, 'Hom2')), hom2, `${lemma} +Hom2`);
+    assert.strictEqual(out(lemma, raw(lemma, null)), hom1, `${lemma} without a Hom tag`);
+  }
+  assert.strictEqual(out('барсемс', raw('барсемс', 'Hom2')), 'barʲsʲems', 'only the listed lemmas');
+  // a sentence: each token with the analysis chosen for it, whatever lies between stays
+  const tok = (form, rawReading) => ({ form, selectedReading: rawReading ? { raw: rawReading } : null });
+  const toks = [tok('Парсемс', 'парсемс+Hom2+V+Inf'), tok('морсемс', 'морсемс+Hom1+V+Inf'), tok(',', null), tok('парсемс', 'парсемс+Hom1+V+Inf')];
+  assert.strictEqual(convertSentence(myv, 'Парсемс морсемс, парсемс', toks), 'parsʲems morsʲems, parʲsʲems');
+  assert.strictEqual(convertSentence(myv, 'Парсемс морсемс', []), 'parʲsʲems morʲsʲems');
+  assert.strictEqual(readingOf({ customReading: { raw: 'a+N' }, selectedReading: { raw: 'b+N' } }), 'a+N', 'a custom reading wins');
+  assert.strictEqual(readingOf({}), null);
+  // errors in @when
+  assert.throws(() => parsePresentation('@lang\tzz\n@id\tx\n@when\t(\na\tb', 'f.tsv'), /line 3: @when is not a valid regular expression/);
+  // a toy: the condition ends at a bare @when
+  const toy = parsePresentation('@lang\tzz\n@id\tx\n@when\t^b\\+\na\tA\n@when\na\tz', 'f.tsv');
+  assert.strictEqual(convertText(toy, 'aa', 'b+N'), 'AA');
+  assert.strictEqual(convertText(toy, 'aa', 'c+N'), 'zz');
+  assert.strictEqual(convertText(toy, 'aa', null), 'zz');
+}
+console.log('✓ @when');
 
 console.log('--- a text: words converted, everything else kept ---');
 assert.strictEqual(convertText(myv, 'Кудо, велесэ!'), 'kudo, velʲese!');

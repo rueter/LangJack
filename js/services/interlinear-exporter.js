@@ -12,7 +12,7 @@
  */
 
 import { stripGuessTags } from './tag-mapper.js';
-import { getPresentation, convertText } from './presentation.js';
+import { getPresentation, convertText, convertSentence, readingOf } from './presentation.js';
 
 /** The presentations (second representations) asked for that the language has: [{ def }] */
 function chosenPresentations(options) {
@@ -41,12 +41,12 @@ export class InterlinearExporter {
 
       // a. Original text
       blockLines.push(`a. Original:     ${sent.text || ''}`);
-      for (const def of shown) blockLines.push(`   ${def.label}:`.padEnd(17) + convertText(def, sent.text || ''));
+      for (const def of shown) blockLines.push(`   ${def.label}:`.padEnd(17) + convertSentence(def, sent.text || '', tokens));
 
       // b. Individual word forms (tab-separated)
       const forms = tokens.map(t => t.form || '').join('\t');
       blockLines.push(`b. Word form:    ${forms}`);
-      for (const def of shown) blockLines.push(`   ${def.label}:`.padEnd(17) + tokens.map(t => convertText(def, t.form || '')).join('\t'));
+      for (const def of shown) blockLines.push(`   ${def.label}:`.padEnd(17) + tokens.map(t => convertText(def, t.form || '', readingOf(t))).join('\t'));
 
       // c. Selected morphology (tab-separated)
       const morphs = tokens.map(t => {
@@ -101,7 +101,7 @@ export class InterlinearExporter {
       // Line a: Original text
       html += `<p style="font-weight: bold; margin-bottom: 6pt;"><strong>(a) Original:</strong> <em>${escapeHtml(sent.text || '')}</em></p>`;
       for (const def of shown) {
-        html += `<p style="margin: 0 0 6pt 0;"><strong>(a) ${escapeHtml(def.label)}:</strong> ${escapeHtml(convertText(def, sent.text || ''))}</p>`;
+        html += `<p style="margin: 0 0 6pt 0;"><strong>(a) ${escapeHtml(def.label)}:</strong> ${escapeHtml(convertSentence(def, sent.text || '', tokens))}</p>`;
       }
 
       // Interlinear Table for lines b, c, d
@@ -118,7 +118,7 @@ export class InterlinearExporter {
       for (const def of shown) {
         html += `<tr><td style="font-weight: bold; color: #555; padding-right: 12pt; vertical-align: top;">(b) ${escapeHtml(def.label)}:</td>`;
         tokens.forEach(t => {
-          html += `<td style="padding: 2pt 8pt; vertical-align: top; border-bottom: 1px solid #ddd;">${escapeHtml(convertText(def, t.form || ''))}</td>`;
+          html += `<td style="padding: 2pt 8pt; vertical-align: top; border-bottom: 1px solid #ddd;">${escapeHtml(convertText(def, t.form || '', readingOf(t)))}</td>`;
         });
         html += `</tr>`;
       }

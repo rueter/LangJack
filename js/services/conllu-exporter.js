@@ -9,7 +9,7 @@ import { sortMiscSegments } from './conllu-parser.js';
 import { formatGloss } from './gloss-format.js';
 import { parseFeats, featsToString } from './conllu-enhance.js';
 import { oneLine } from './text-spaces.js';
-import { getPresentation, convertText } from './presentation.js';
+import { getPresentation, convertSentence } from './presentation.js';
 
 /** A token made only of punctuation or symbols (the analyzer's own isPunct flag covers just a few marks). */
 const isPunctForm = (form) => /^[\p{P}\p{S}]+$/u.test(form || '');
@@ -86,7 +86,7 @@ export class ConlluExporter {
       for (const id of (options && options.presentations) || []) {
         const def = getPresentation(sent.lang || (options && options.lang) || language, id);
         if (!def) continue;
-        const shown = oneLine(convertText(def, sentText));
+        const shown = oneLine(convertSentence(def, sentText, sent.tokens));
         if (shown) lines.push(`# ${def.field} = ${shown}`);
       }
 
