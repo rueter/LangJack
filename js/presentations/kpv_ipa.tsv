@@ -1,0 +1,97 @@
+; Komi-Zyrian (Cyrillic) -> IPA.   Format: see the top of js/services/presentation.js
+; The examples this was written from, and is checked against, are in misc/kpv_ipa_conversion.tsv
+;
+; Where the examples say nothing, the rule is the plain letter value and is marked "no example" in the note.
+; Not covered (left as they are): the letters of the old Molodtsov alphabet (ԁ ԃ ԅ ԇ ԉ ԋ ԍ ԏ), which the examples do not use.
+; The examples disagree with each other in a few places; those are word-level exceptions (section 1) and are marked "check".
+@lang	kpv
+@id	ipa
+@label	IPA
+@field	text_ipa
+@description	Komi-Zyrian in Cyrillic, as IPA (broad: palatal d z l n s t written ɟ ʑ ʎ ɲ ɕ c)
+@letters	\p{Script=Cyrillic}́
+@lowercase	yes
+@alphabet	абвгдеёжзиіклмнопрстуфхцчшщъыьэюяӧ
+@class	V	аоуэыӧеёюяиі
+from	to	left	right	note
+; 1. Word-level exceptions (stems and words the examples give a form that the general rules below do not; check them)
+или	iʎi	#	#	check: the conjunction 'or' has ʎ, but лишавліс has plain л before и
+занимайтч	zaɲimajt͡ɕː	#		check: тч is t͡ɕ in рӧдитчи, but занимайтчисны has t͡ɕː
+бӧрся	bɘrsɕa	#		check: ся is sja in телясянь and ɕa in телядьсянь; бӧрсяыс is given as bɘrsɕaɨs
+; 2. long vowels: a doubled vowel is the vowel and ː
+аа	aː			Ловозераан, тундраас
+оо	oː			кароолиті
+ыы	ɨː			Бӧрвыы
+ӧӧ	ɘː			Ӧӧ
+уу	uː			no example
+ээ	eː			no example
+ии	iː			no example
+іі	iː			no example
+; 3. affricates (d͡ʑ d͡ʒ t͡ʃ t͡ɕ) and long ones; these before the single letters
+ддз	d͡ʑː			медводдза
+дз	d͡ʑ			кудз, дзоля, видзеднысэ
+дж	d͡ʒ			джоджыс
+тш	t͡ʃ			кутшӧм
+тч	t͡ɕ			рӧдитчи
+дч	t͡ɕː			велӧдчис
+; 4. long consonants (only these are in the examples; other double letters are written double)
+нн	nː			каринныд, рӧдитчылінныд
+сс	sː			немныссэ
+; 5. я is ja (it does not palatalize the letter before it); after ь it is a, the ь having palatalized the consonant
+я	a	ь		крестьянаыс
+ся	ɕa	дь		телядьсянь: after ɟ the с is palatalized too (one example)
+я	ja			ная, Тіянтэ, телясянь, дзоля, ӧтувъя
+; е ё ю at the start of a word, after a vowel or after ъ are j + vowel; ю is ju everywhere (as я)
+ё	jo	#|{V}|ъ		ёна
+е	je	#|{V}|ъ		no example
+ю	ju			юклӧма; after a consonant: no example
+; 6. palatalization: дь зь ль нь сь ть are ɟ ʑ ʎ ɲ ɕ c; ё palatalizes д з л н с т too (лёка, нёлен);
+;    н т з are palatalized before е and и as well (немныссэ, ӧтик, ловозераан, нин); с only at the start of a word (сетӧм;
+;    cf. эстысесь, which has plain с before е); л and д are not (нёлен, рӧдитчи, лишавліс); і palatalizes nothing
+д	ɟ		ь|ё	челядьыслы, телядьсянь; before ё: no example
+з	ʑ		ь|ё	no example
+л	ʎ		ь|ё	лёка; before ь: no example
+н	ɲ		ь|ё	нёлен; before ь: no example
+с	ɕ		ь|ё	босьтны, помысь; before ё: no example
+т	c		ь|ё	no example
+н	ɲ		[еи]	немныссэ, нин, пӧгибнитіс
+т	c		[еи]	телясянь, ӧтик
+з	ʑ		[еи]	ловозераан
+с	ɕ	#	е	сетӧм
+; 7. vowels (ӧ is ɘ, ы is ɨ; е, э and ё after a consonant are e, e and o; и and і are i)
+ё	o			лёка
+е	e			телясянь, ветлі
+э	e			эстэн
+ӧ	ɘ			пӧжалуста
+ы	ɨ			ды, мыен
+а	a
+о	o
+у	u
+и	i
+і	i			Ті, олісны
+; 8. consonants
+б	b			рӧбитісны
+в	v			висьталэ, вӧліны
+г	g			Государство
+д	d			рӧдитчи, быдми
+ж	ʒ			пӧжалуста, тӧждысьӧ
+з	z			занимайтчисны
+к	k
+л	l			ловозераан, лишавліс
+м	m
+н	n
+п	p
+р	r
+с	s			эстэн
+т	t			эстэн, Ті
+ф	f			no example
+х	x			Аха
+ц	t͡s			no example
+ч	t͡ɕ			кучи
+ш	ʃ			лишавліс, разрешайтэны
+щ	ʃ			Обществолы
+й	j			занимайтчисны
+; 9. the soft and hard signs and the stress mark write nothing
+ь				the soft sign: only marks the palatalization written above
+ъ				the hard sign
+́				stress mark (dictionary spelling)

@@ -285,7 +285,7 @@ export function present(text, lang, id) {
 }
 
 // The files that come with LangJack (js/presentations/); the user adds their own in the page
-export const BUNDLED_PRESENTATIONS = ['myv_ipa.tsv'];
+export const BUNDLED_PRESENTATIONS = ['myv_ipa.tsv', 'kpv_ipa.tsv'];
 
 const fetchText = async (url) => {
   const r = await fetch(url);

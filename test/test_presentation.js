@@ -105,12 +105,33 @@ assert.strictEqual(convertText(myv, 'кудо́'), 'kudo', 'stress mark dropped'
 assert.strictEqual(convertText(myv, ''), '');
 console.log('✓ text');
 
+console.log('--- the bundled Komi-Zyrian IPA presentation reproduces every example in misc/kpv_ipa_conversion.tsv ---');
+const kpv = parsePresentation(fs.readFileSync(new URL('../js/presentations/kpv_ipa.tsv', import.meta.url), 'utf8'), 'kpv_ipa.tsv');
+{
+  assert.strictEqual(kpv.lang, 'kpv');
+  assert.strictEqual(kpv.field, 'text_ipa');
+  const res = checkPresentation(kpv, fs.readFileSync(new URL('../misc/kpv_ipa_conversion.tsv', import.meta.url), 'utf8'));
+  assert.ok(res.total >= 100, `the examples were read (${res.total})`);
+  assert.deepStrictEqual(res.failures, [], `Komi examples that fail: ${res.failures.map(f => `${f.lit} ${f.expected} ≠ ${f.got}`).join('; ')}`);
+  const combos = testCombinations(kpv, { length: 2 });
+  assert.deepStrictEqual(combos.gaps, [], `a letter no Komi rule converts: ${combos.gaps.join(' ')}`);
+  const out = (w) => convertText(kpv, w);
+  assert.strictEqual(out('Ӧӧ'), 'ɘː', 'a doubled vowel is long');
+  assert.strictEqual(out('кудз'), 'kud͡ʑ');
+  assert.strictEqual(out('Государство, ёна!'), 'gosudarstvo, jona!', 'capitals and punctuation');
+  assert.strictEqual(out('ӧтик'), 'ɘcik', 'т before и is palatal');
+  assert.strictEqual(out('ті'), 'ti', 'і palatalizes nothing');
+}
+console.log('✓ Komi-Zyrian examples');
+
 console.log('--- bundled loading and the registry ---');
 clearPresentations();
 {
   const res = await loadBundledPresentations(readFile);
-  assert.deepStrictEqual(res, { loaded: ['myv:ipa'], errors: [] });
+  assert.deepStrictEqual(res, { loaded: ['myv:ipa', 'kpv:ipa'], errors: [] });
   assert.deepStrictEqual(presentationsFor('myv').map(d => d.id), ['ipa']);
+  assert.deepStrictEqual(presentationsFor('kpv').map(d => d.id), ['ipa']);
+  assert.strictEqual(present('Ті эстэн нин', 'kpv', 'ipa'), 'ti esten ɲin');
   assert.strictEqual(present('ашо', 'myv', 'ipa'), 'aʃo');
   assert.strictEqual(present('ашо', 'mdf', 'ipa'), null, 'another language has none');
   assert.strictEqual(present('ашо', 'myv', 'fut'), null);
@@ -161,6 +182,14 @@ const tr = [{ lang: 'eng', text: 'a house in the village' }];
   assert.ok(!ConlluExporter.export([sent], tr, null, '').includes('text_ipa'), 'off unless asked');
   assert.ok(!ConlluExporter.export([sent], tr, null, '', { presentations: ['ipa'], lang: 'fin' }).includes('text_ipa'), 'only for a language that has it');
   assert.ok(ConlluExporter.export([{ ...sent, lang: 'myv' }], tr, null, '', { presentations: ['ipa'], lang: 'fin' }).includes('# text_ipa'), "the sentence's own language wins");
+}
+{
+  // Komi-Zyrian goes through the same exporters: the language picks the presentation
+  const ksent = { sent_id: 2, text: 'Ті эстэн нин.', tokens: [tok(1, 'Ті'), tok(2, 'эстэн'), tok(3, 'нин'), tok(4, '.')] };
+  const out = ConlluExporter.export([ksent], [], null, '', { presentations: ['ipa'], lang: 'kpv' });
+  assert.deepStrictEqual(out.split('\n').slice(0, 3), ['# sent_id = 2', '# text = Ті эстэн нин.', '# text_ipa = ti esten ɲin.']);
+  const plain = InterlinearExporter.exportPlainText([ksent], [], { presentations: ['ipa'], lang: 'kpv' });
+  assert.ok(plain.split('\n')[1].endsWith('ti esten ɲin.'), plain.split('\n').slice(0, 2).join('\n'));
 }
 console.log('✓ conllu');
 
