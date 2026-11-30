@@ -14,10 +14,7 @@
 @alphabet	абвгдеёжзиіклмнопрстуфхцчшщъыьэюяӧ
 @class	V	аоуэыӧеёюяиі
 from	to	left	right	note
-; 1. Word-level exceptions (stems and words the examples give a form that the general rules below do not; check them)
-или	iʎi	#	#	check: the conjunction 'or' has ʎ, but лишавліс has plain л before и
-занимайтч	zaɲimajt͡ɕː	#		check: тч is t͡ɕ in рӧдитчи, but занимайтчисны has t͡ɕː
-бӧрся	bɘrsɕa	#		check: ся is sja in телясянь and ɕa in телядьсянь; бӧрсяыс is given as bɘrsɕaɨs
+; 1. Word-level exceptions (words the examples give a form that the general rules below do not): none at present
 ; 2. long vowels: a doubled vowel is the vowel and ː
 аа	aː			Ловозераан, тундраас
 оо	oː			кароолиті
@@ -32,32 +29,45 @@ from	to	left	right	note
 дз	d͡ʑ			кудз, дзоля, видзеднысэ
 дж	d͡ʒ			джоджыс
 тш	t͡ʃ			кутшӧм
-тч	t͡ɕ			рӧдитчи
+тч	t͡ɕː			рӧдитчи, занимайтчисны
 дч	t͡ɕː			велӧдчис
 ; 4. long consonants (only these are in the examples; other double letters are written double)
 нн	nː			каринныд, рӧдитчылінныд
 сс	sː			немныссэ
-; 5. я is ja (it does not palatalize the letter before it); after ь it is a, the ь having palatalized the consonant
+тт	cː		[еиёь]	вевттис: long and, like т before е и ё ь, palatal (тт elsewhere: no example, written tt)
+; 5. я is ja after a vowel, ъ or a consonant that is not softened; after д н т з л с (дя ня тя зя ля ся) and after ь the consonant is palatal and я is a
+ня	ɲa			нянь (the rule: ня -> ɲa)
+ля	ʎa			телясянь, дзоля, челядьыслы
+ся	ɕa			телясянь, телядьсянь
+дя	ɟa			the rule: дя -> ɟa (no word in the examples)
+тя	ca			no example (as ня)
+зя	ʑa			no example (as ня)
+ню	ɲu			no example (as ня)
+лю	ʎu			no example (as ля)
+сю	ɕu			no example (as ся)
+дю	ɟu			no example (as дя)
+тю	cu			no example (as ня)
+зю	ʑu			no example (as ня)
 я	a	ь		крестьянаыс
-ся	ɕa	дь		телядьсянь: after ɟ the с is palatalized too (one example)
-я	ja			ная, Тіянтэ, телясянь, дзоля, ӧтувъя
+ю	u	ь		no example (as я)
+я	ja			ная, Тіянтэ, ӧтувъя
 ; е ё ю at the start of a word, after a vowel or after ъ are j + vowel; ю is ju everywhere (as я)
 ё	jo	#|{V}|ъ		ёна
 е	je	#|{V}|ъ		no example
 ю	ju			юклӧма; after a consonant: no example
 ; 6. palatalization: дь зь ль нь сь ть are ɟ ʑ ʎ ɲ ɕ c; ё palatalizes д з л н с т too (лёка, нёлен);
-;    н т з are palatalized before е and и as well (немныссэ, ӧтик, ловозераан, нин); с only at the start of a word (сетӧм;
-;    cf. эстысесь, which has plain с before е); л and д are not (нёлен, рӧдитчи, лишавліс); і palatalizes nothing
+;    н т з are palatalized before е и as well, and д н т з л с before я ю (written above, since я ю are converted first) (немныссэ, ӧтик, ловозераан, нин); с only before е (сетӧм;
+;    л is always ʎ before я ё ю е и (the rule, not before і); д is not before е и (рӧдитчи); і palatalizes nothing
 д	ɟ		ь|ё	челядьыслы, телядьсянь; before ё: no example
 з	ʑ		ь|ё	no example
-л	ʎ		ь|ё	лёка; before ь: no example
+л	ʎ		ь|[еиё]	лёка, или; the rule: л is always ʎ before я ё ю е и
 н	ɲ		ь|ё	нёлен; before ь: no example
 с	ɕ		ь|ё	босьтны, помысь; before ё: no example
 т	c		ь|ё	no example
 н	ɲ		[еи]	немныссэ, нин, пӧгибнитіс
 т	c		[еи]	телясянь, ӧтик
 з	ʑ		[еи]	ловозераан
-с	ɕ	#	е	сетӧм
+с	ɕ		е	сетӧм, эстысесь
 ; 7. vowels (ӧ is ɘ, ы is ɨ; е, э and ё after a consonant are e, e and o; и and і are i)
 ё	o			лёка
 е	e			телясянь, ветлі

@@ -121,6 +121,8 @@ const kpv = parsePresentation(fs.readFileSync(new URL('../js/presentations/kpv_i
   assert.strictEqual(out('Государство, ёна!'), 'gosudarstvo, jona!', 'capitals and punctuation');
   assert.strictEqual(out('ӧтик'), 'ɘcik', 'т before и is palatal');
   assert.strictEqual(out('ті'), 'ti', 'і palatalizes nothing');
+  assert.strictEqual(out('дя'), 'ɟa', 'дя -> ɟa');
+  assert.strictEqual(out('нянь'), 'ɲaɲ');
 }
 console.log('✓ Komi-Zyrian examples');
 
