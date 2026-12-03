@@ -26,18 +26,43 @@ from	to	left	right	note
 ии	iː			no example
 іі	iː			no example
 ; 3. affricates (d͡ʑ d͡ʒ t͡ʃ t͡ɕ) and long ones; these before the single letters
+с	ʑ		ьдж	сьдж is ʑd͡ʒ: с voiced and palatal before ьдж (сиктъясысьджыкӧн-ӧ-й); the rule is written for this cluster only, no other example
 ддз	d͡ʑː			медводдза
 дз	d͡ʑ			кудз, дзоля, видзеднысэ
 дж	d͡ʒ			джоджыс
 тш	t͡ʃ			кутшӧм
 тч	t͡ɕː			рӧдитчи, занимайтчисны
 дч	t͡ɕː			велӧдчис
+чч	t͡ɕː			the rule: t͡ɕt͡ɕ is t͡ɕː (no word in the examples)
+щщ	ʃː			no example (a doubled щ is long like the other double consonants)
 щ	ʃ	{C}|ь		щ is converted here, while the letters before it are still Cyrillic: after a consonant only short ʃ (Обществолы)
 щ	ʃː			between vowels (and elsewhere) long ʃː; no example
-; 4. long consonants (only these are in the examples; other double letters are written double)
+; 4. long consonants: a doubled consonant is the consonant and ː (нн сс тт are in the examples, the others are the same rule, no example)
+дд	ɟː		[еиёюя]|ь	the rule: a doubled д is soft like a single one before ь е и ё ю я (no example)
+зз	ʑː		[еиёюя]|ь	the rule: a doubled з is soft like a single one before ь е и ё ю я (no example)
+лл	ʎː		[еиёюя]|ь	the rule: a doubled л is soft like a single one before ь е и ё ю я (no example)
+нн	ɲː		[еиёюя]|ь	the rule: a doubled н is soft like a single one before ь е и ё ю я (no example)
+сс	ɕː		[еиёюя]|ь	the rule: a doubled с is soft like a single one before ь е и ё ю я (no example)
 нн	nː			каринныд, рӧдитчылінныд
 сс	sː			немныссэ
-тт	cː		[еиёь]	вевттис: long and, like т before е и ё ь, palatal (тт elsewhere: no example, written tt)
+тт	cː		[еиёюя]|ь	вевттис: long and, like т before ь е и ё ю я, palatal
+тт	tː			no example
+бб	bː			no example
+вв	vː			no example
+гг	gː			no example
+дд	dː			no example
+жж	ʒː			no example
+зз	zː			no example
+кк	kː			no example
+лл	lː			no example
+мм	mː			no example
+пп	pː			no example
+рр	rː			no example
+фф	fː			no example
+хх	xː			no example
+цц	t͡sː			no example
+шш	ʃː			no example
+йй	jː			no example
 ; 5. я is ja after a vowel, ъ or a consonant that is not softened; after д н т з л с (дя ня тя зя ля ся) and after ь the consonant is palatal and я is a
 ня	ɲa			нянь (the rule: ня -> ɲa)
 ля	ʎa			телясянь, дзоля, челядьыслы
@@ -52,7 +77,9 @@ from	to	left	right	note
 тю	cu			no example (as ня)
 зю	ʑu			no example (as ня)
 я	a	ь		крестьянаыс
+я	a	[ɟʑʎɲɕc]ː		after a soft long consonant (as after ь); no example
 ю	u	ь		no example (as я)
+ю	u	[ɟʑʎɲɕc]ː		after a soft long consonant (as after ь); no example
 я	ja			ная, Тіянтэ, ӧтувъя
 ; е ё ю at the start of a word, after a vowel or after ъ are j + vowel; ю is ju everywhere (as я)
 ё	jo	#|{V}|ъ		ёна
