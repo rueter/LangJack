@@ -271,6 +271,7 @@ export class WorkbenchApp {
 
       if (this.srcLangSelect) this.srcLangSelect.value = this.srcLang;
       if (this.inputTextLangSelect) this.inputTextLangSelect.value = this.srcLang;
+      this.renderPresentationOptions();   // initPresentations drew them for the default language, before the saved one was restored
       if (this.tgtLangSelect) this.tgtLangSelect.value = this.targetLang;
       if (this.workspaceGlossLangSelect) this.workspaceGlossLangSelect.value = this.targetLang;
       if (this.settingsDefaultTgtLang) this.settingsDefaultTgtLang.value = this.targetLang;
@@ -294,6 +295,7 @@ export class WorkbenchApp {
         if (this.srcLangSelect) this.srcLangSelect.value = this.srcLang;
         if (this.inputTextLangSelect) this.inputTextLangSelect.value = this.srcLang;
         this.updateInputAnalyzerBadge();
+        this.renderPresentationOptions();
       }
 
       if (queryTgt) {
@@ -2687,6 +2689,7 @@ export class WorkbenchApp {
     if (this.srcLangSelect) this.srcLangSelect.value = this.srcLang;
     if (this.inputTextLangSelect) this.inputTextLangSelect.value = this.srcLang;
     this.updateInputAnalyzerBadge();
+    this.renderPresentationOptions();
 
     this.inputTextArea.value = tabsToSpaces(tb.text || '');
     this.sentences = [{
@@ -4154,6 +4157,7 @@ export class WorkbenchApp {
       if (this.srcLangSelect) this.srcLangSelect.value = lang;
       if (this.inputTextLangSelect) this.inputTextLangSelect.value = lang;
       this.updateInputAnalyzerBadge();
+      this.renderPresentationOptions();
       await storageService.setSetting('ui_src_lang', this.srcLang);
 
       this.updateModelStatusDisplay();
