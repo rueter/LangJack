@@ -1882,7 +1882,11 @@ export class WorkbenchApp {
   /** Registers the bundled presentations and the ones the user added, and restores which are switched on. */
   async initPresentations() {
     try {
-      await loadBundledPresentations();
+      const loaded = await loadBundledPresentations();
+      if (loaded.errors.length) {
+        console.warn('Presentations that did not load:', loaded.errors);
+        if (this.presentationStatus) this.presentationStatus.textContent = `Not loaded: ${loaded.errors.join('; ')}`;
+      }
       this.userPresentations = (await storageService.getSetting('presentations_user', [])) || [];
       for (const entry of this.userPresentations) {
         try { registerPresentation(parsePresentation(entry.text, entry.name)); } catch (e) { console.warn('Presentation skipped:', e.message); }

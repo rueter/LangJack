@@ -13,6 +13,7 @@
 @lowercase	yes
 @alphabet	абвгдеёжзиіклмнопрстуфхцчшщъыьэюяӧ
 @class	V	аоуэыӧеёюяиі
+@class	C	бвгджзйклмнпрстфхцчшщ
 from	to	left	right	note
 ; 1. Word-level exceptions (words the examples give a form that the general rules below do not): none at present
 ; 2. long vowels: a doubled vowel is the vowel and ː
@@ -31,6 +32,8 @@ from	to	left	right	note
 тш	t͡ʃ			кутшӧм
 тч	t͡ɕː			рӧдитчи, занимайтчисны
 дч	t͡ɕː			велӧдчис
+щ	ʃ	{C}|ь		щ is converted here, while the letters before it are still Cyrillic: after a consonant only short ʃ (Обществолы)
+щ	ʃː			between vowels (and elsewhere) long ʃː; no example
 ; 4. long consonants (only these are in the examples; other double letters are written double)
 нн	nː			каринныд, рӧдитчылінныд
 сс	sː			немныссэ
@@ -56,8 +59,8 @@ from	to	left	right	note
 е	je	#|{V}|ъ		no example
 ю	ju			юклӧма; after a consonant: no example
 ; 6. palatalization: дь зь ль нь сь ть are ɟ ʑ ʎ ɲ ɕ c; ё palatalizes д з л н с т too (лёка, нёлен);
-;    н т з are palatalized before е и as well, and д н т з л с before я ю (written above, since я ю are converted first) (немныссэ, ӧтик, ловозераан, нин); с only before е (сетӧм;
-;    л is always ʎ before я ё ю е и (the rule, not before і); д is not before е и (рӧдитчи); і palatalizes nothing
+;    the rule: д з л н с т are soft, and become ɟ ʑ ʎ ɲ ɕ c, before ь е и ё ю я alike (ю я are written above, since я ю are converted first) (немныссэ, ӧтик, ловозераан, нин, сетӧм, сикт);
+;    і palatalizes nothing (Ті, олісны, босьтісны)
 д	ɟ		ь|ё	челядьыслы, телядьсянь; before ё: no example
 з	ʑ		ь|ё	no example
 л	ʎ		ь|[еиё]	лёка, или; the rule: л is always ʎ before я ё ю е и
@@ -67,8 +70,10 @@ from	to	left	right	note
 н	ɲ		[еи]	немныссэ, нин, пӧгибнитіс
 т	c		[еи]	телясянь, ӧтик
 з	ʑ		[еи]	ловозераан
-с	ɕ		е	сетӧм, эстысесь
+д	ɟ		[еи]	the rule: д is soft before е и as before ь ё ю я (рӧдитчи)
+с	ɕ		[еи]	сетӧм, эстысесь, сикт
 ; 7. vowels (ӧ is ɘ, ы is ɨ; е, э and ё after a consonant are e, e and o; и and і are i)
+ё	ʲo	[бвгкмпрфхц]		the rule: any other consonant is palatalized before ё: бё -> bʲo, кё -> kʲo (no example); ж ч ш щ й are not
 ё	o			лёка
 е	e			телясянь, ветлі
 э	e			эстэн
@@ -99,7 +104,6 @@ from	to	left	right	note
 ц	t͡s			no example
 ч	t͡ɕ			кучи
 ш	ʃ			лишавліс, разрешайтэны
-щ	ʃ			Обществолы
 й	j			занимайтчисны
 ; 9. the soft and hard signs and the stress mark write nothing
 ь				the soft sign: only marks the palatalization written above
