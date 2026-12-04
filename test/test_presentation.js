@@ -126,11 +126,30 @@ const kpv = parsePresentation(fs.readFileSync(new URL('../js/presentations/kpv_i
 }
 console.log('✓ Komi-Zyrian examples');
 
+console.log('--- the bundled Udmurt IPA presentation reproduces every example in misc/udm_ipa_conversion.tsv ---');
+const udm = parsePresentation(fs.readFileSync(new URL('../js/presentations/udm_ipa.tsv', import.meta.url), 'utf8'), 'udm_ipa.tsv');
+{
+  assert.strictEqual(udm.lang, 'udm');
+  assert.strictEqual(udm.field, 'text_ipa');
+  const res = checkPresentation(udm, fs.readFileSync(new URL('../misc/udm_ipa_conversion.tsv', import.meta.url), 'utf8'));
+  assert.ok(res.total >= 40, `the examples were read (${res.total})`);
+  assert.deepStrictEqual(res.failures, [], `Udmurt examples that fail: ${res.failures.map(f => `${f.lit} ${f.expected} ≠ ${f.got}`).join('; ')}`);
+  const combos = testCombinations(udm, { length: 2 });
+  assert.deepStrictEqual(combos.gaps, [], `a letter no Udmurt rule converts: ${combos.gaps.join(' ')}`);
+  const out = (w) => convertText(udm, w);
+  assert.strictEqual(out('Финляндия'), 'finʎanɟija', 'н is plain before a soft д');
+  assert.strictEqual(out('куинь, куиз, куала'), 'kʷiɲ, kuiz, kʷala', 'ку is kʷ only in the куин- and куа- words');
+  assert.strictEqual(out('дӥнь тӥ'), 'diɲ ti', 'ӥ is i');
+  assert.strictEqual(out('бё кё'), 'bʲo kʲo', 'any other consonant is palatalized before ё, as in Komi');
+  assert.strictEqual(out('дунне'), 'duɲːe', 'a doubled н before е is soft and long');
+}
+console.log('✓ Udmurt examples');
+
 console.log('--- bundled loading and the registry ---');
 clearPresentations();
 {
   const res = await loadBundledPresentations(readFile);
-  assert.deepStrictEqual(res, { loaded: ['myv:ipa', 'kpv:ipa'], errors: [] });
+  assert.deepStrictEqual(res, { loaded: ['myv:ipa', 'kpv:ipa', 'udm:ipa'], errors: [] });
   assert.deepStrictEqual(presentationsFor('myv').map(d => d.id), ['ipa']);
   assert.deepStrictEqual(presentationsFor('kpv').map(d => d.id), ['ipa']);
   assert.strictEqual(present('Ті эстэн нин', 'kpv', 'ipa'), 'ti esten ɲin');

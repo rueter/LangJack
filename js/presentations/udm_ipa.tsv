@@ -1,0 +1,120 @@
+; Udmurt (Cyrillic) -> IPA.   Format: see the top of js/services/presentation.js
+; The examples this was written from, and is checked against, are in misc/udm_ipa_conversion.tsv
+;
+; Where the examples say nothing, the rule is the plain letter value, or the Komi-Zyrian rule (js/presentations/kpv_ipa.tsv), and is marked "no example" in the note.
+@lang	udm
+@id	ipa
+@label	IPA
+@field	text_ipa
+@description	Udmurt in Cyrillic, as IPA (broad: palatal д з л н с т written ɟ ʑ ʎ ɲ ɕ c)
+@letters	\p{Script=Cyrillic}́
+@lowercase	yes
+@alphabet	абвгдеёжӝзӟиӥйклмнопрстуфхцчӵшщъыьэюяӧ
+@class	V	аоуэыӧеёюяиӥ
+@class	C	бвгджӝзӟйклмнпрстфхцчӵшщ
+from	to	left	right	note
+; 1. word-level exceptions
+ку	kʷ	#	а|ин	куар, куара, куазь, куака, куать, куамын, куас, куасьтыны, куала, куинь, куинетӥ, куиньмой, куиньмос: exception (куиз is plain ku: norm)
+; 2. long consonants: a doubled consonant is the consonant and ː; д з л н с т before ь е и ё ю я are soft and long (as the single ones, section 4)
+дд	ɟː		[еиёюя]|ь	no example
+зз	ʑː		[еиёюя]|ь	no example
+лл	ʎː		[еиёюя]|ь	кылльыны
+нн	ɲː		[еиёюя]|ь	дунне
+сс	ɕː		[еиёюя]|ь	no example
+тт	cː		[еиёюя]|ь	no example
+тт	tː			no example
+чч	t͡ɕː			no example
+бб	bː			no example
+вв	vː			no example
+гг	gː			no example
+дд	dː			no example
+жж	ʒː			no example
+зз	zː			no example
+кк	kː			no example
+лл	lː			no example
+мм	mː			no example
+нн	nː			no example
+пп	pː			no example
+рр	rː			no example
+сс	sː			no example
+фф	fː			no example
+хх	xː			no example
+цц	t͡sː			no example
+шш	ʃː			no example
+йй	jː			no example
+; 3. я and ю: after д н т з л с (дя ня тя зя ля ся) and after ь the consonant is palatal and я is a; otherwise ja (ju)
+ня	ɲa			нянь, Финляндия
+ля	ʎa			Финляндия
+ся	ɕa			сяська
+дя	ɟa			no example
+тя	ca			no example
+зя	ʑa			no example
+ню	ɲu			нюлэс
+лю	ʎu			no example
+сю	ɕu			сюй
+дю	ɟu			no example
+тю	cu			no example
+зю	ʑu			no example
+я	a	ь		no example
+ю	u	ь		no example
+я	a	[ɟʑʎɲɕc]ː		after a soft long consonant (as after ь); no example
+ю	u	[ɟʑʎɲɕc]ː		after a soft long consonant (as after ь); no example
+я	ja			Финляндия (after и); at the start of a word and after a consonant: no example
+; е ё ю at the start of a word, after a vowel or after ъ are j + vowel
+ё	jo	#|{V}|ъ		no example
+е	je	#|{V}|ъ		no example
+ю	ju			no example
+; 4. palatalization: дь зь ль нь сь ть are ɟ ʑ ʎ ɲ ɕ c; д з л н с т are soft before ь е и ё ю я alike (as in Komi; ю я are written above);
+;    ӥ, ӧ, ы, э, а, о, у palatalize nothing (дӥнь, улӥ, мынӥ, нюлэс, будэ, потэ)
+д	ɟ		ь|ё	кыдёкын (ё); before ь: no example
+з	ʑ		ь|ё	изё (ё), зь: эмезь, кызь
+л	ʎ		ь|[еиё]	ньыль, больница; the rule (as Komi): л is ʎ before я ё ю е и
+н	ɲ		ь|ё	нянь (ь), ньыль, дӥнь, куинь
+с	ɕ		ь|ё	сьӧд, сяська (ь), сётыны (ё)
+т	c		ь|ё	вить (ь); before ё: no example
+н	ɲ		[еи]	больница (и), дунне, куинетӥ (е)
+т	c		[еи]	no example (as н)
+з	ʑ		[еи]	кизи (и), газет (е)
+д	ɟ		[еи]	Финляндия (и)
+с	ɕ		[еи]	си, син (и)
+; 5. vowels (ӧ is ə, ы is ɨ, ӥ is i; е, э and ё after a consonant are e, e and o)
+ё	ʲo	[бвгкмпрфхц]		as in Komi: any other consonant is palatalized before ё: бё -> bʲo, кё -> kʲo (no example); ж ч ш щ й are not
+ё	o			кыдёкын, изё
+е	e			газет, арес
+э	e			нюлэс, будэ
+ӧ	ə			сьӧд
+ы	ɨ			ньыль, мынӥ
+ӥ	i			дӥнь, улӥ, мынӥ
+а	a
+о	o
+у	u
+и	i
+; 6. consonants (ж ʒ, ӝ d͡ʒ, ӟ d͡ʑ, ч t͡ɕ, ӵ t͡ʃ, щ ʃʲː)
+б	b
+в	v			вить
+г	g			газет
+д	d			будэ
+ж	ʒ
+ӝ	d͡ʒ
+з	z			куиз
+ӟ	d͡ʑ
+й	j			сюй
+к	k			ки
+л	l			улӥ
+м	m			мынӥ
+н	n			ин
+п	p
+р	r			арес
+с	s			арес
+т	t			потэ
+ф	f			Финляндия
+х	x			no example
+ц	t͡s			больница
+ч	t͡ɕ			пичи
+ӵ	t͡ʃ
+ш	ʃ			no example
+щ	ʃʲː
+; 7. the soft and hard signs and the stress mark write nothing
+ь				the soft sign: only marks the palatalization written above
+ъ				the hard sign
+́				stress mark (dictionary spelling)
