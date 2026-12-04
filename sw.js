@@ -29,6 +29,7 @@ const PRECACHE_ASSETS = [
   'js/presentations/myv_ipa.tsv',
   'js/presentations/kpv_ipa.tsv',
   'js/presentations/udm_ipa.tsv',
+  'js/presentations/apu_ipa.tsv',
   'js/services/hfst-raw-exporter.js',
   'js/services/conllu-parser.js',
   'js/services/conllu-enhance.js',

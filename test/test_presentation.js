@@ -145,11 +145,33 @@ const udm = parsePresentation(fs.readFileSync(new URL('../js/presentations/udm_i
 }
 console.log('✓ Udmurt examples');
 
+console.log('--- the bundled Apurinã IPA presentation ---');
+const apu = parsePresentation(fs.readFileSync(new URL('../js/presentations/apu_ipa.tsv', import.meta.url), 'utf8'), 'apu_ipa.tsv');
+{
+  assert.strictEqual(apu.lang, 'apu');
+  assert.strictEqual(apu.field, 'text_ipa');
+  const res = checkPresentation(apu, fs.readFileSync(new URL('../misc/apu_ipa_conversion.tsv', import.meta.url), 'utf8'));
+  assert.ok(res.total >= 15, `the examples were read (${res.total})`);
+  assert.deepStrictEqual(res.failures, [], `Apurinã examples that fail: ${res.failures.map(f => `${f.lit} ${f.expected} ≠ ${f.got}`).join('; ')}`);
+  const out = (w) => convertText(apu, w);
+  assert.strictEqual(out('aryãryãte'), 'aɾɨãɾɨãte', 'r is ɾ, y is ɨ');
+  assert.strictEqual(out('asỹka'), 'asɨ̃ka', 'ỹ is ɨ̃');
+  assert.strictEqual(out('nhixerẽka'), 'ɲiʃeɾẽka', 'nh is ɲ, x is ʃ');
+  assert.strictEqual(out('atha ãthe'), 'aca ãce', 'th is c');
+  assert.strictEqual(out('awãatxi'), 'awãːt͡ʃi', 'tx is t͡ʃ, ãa is ãː');
+  assert.strictEqual(out('Awãaĩ'), 'awãaĩ', 'the compound is the exception');
+  assert.strictEqual(out('paama nỹãkuuna'), 'paːma nɨ̃ãkuːna', 'aa is aː, uu is uː');
+  assert.strictEqual(out('ii oo yy ãã ĩĩ ỹỹ ũu paãri'), 'iː oː ɨː ãː ĩː ɨ̃ː ũː paãɾi', 'every doubled vowel is long; a nasal + the oral vowel too, the other way round not');
+  assert.strictEqual(out('pa\u0303anaru asy\u0303ka'), 'pãːnaɾu asɨ̃ka', 'a letter + combining tilde is read as the precomposed vowel');
+  assert.strictEqual(out('-aãtanery').startsWith('aãta'), true, 'the hyphen of a suffix writes nothing');
+}
+console.log('✓ Apurinã');
+
 console.log('--- bundled loading and the registry ---');
 clearPresentations();
 {
   const res = await loadBundledPresentations(readFile);
-  assert.deepStrictEqual(res, { loaded: ['myv:ipa', 'kpv:ipa', 'udm:ipa'], errors: [] });
+  assert.deepStrictEqual(res, { loaded: ['myv:ipa', 'kpv:ipa', 'udm:ipa', 'apu:ipa'], errors: [] });
   assert.deepStrictEqual(presentationsFor('myv').map(d => d.id), ['ipa']);
   assert.deepStrictEqual(presentationsFor('kpv').map(d => d.id), ['ipa']);
   assert.strictEqual(present('Ті эстэн нин', 'kpv', 'ipa'), 'ti esten ɲin');

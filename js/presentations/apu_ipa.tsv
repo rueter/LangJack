@@ -1,0 +1,57 @@
+; Apurinã (Latin orthography) -> IPA.   Format: see the top of js/services/presentation.js
+; The examples this was written from, and is checked against, are in misc/apu_ipa_conversion.tsv
+;
+; Letters the examples do not show are left as they are (broad transcription); a rule with no example behind it says "no example".
+; The nasal vowels are written as single (precomposed) characters ã ẽ ĩ õ ũ ỹ, as in the examples; a vowel typed as a letter
+; plus a combining tilde is first made precomposed (section 0), so the rules below see one form. IPA ɨ̃ has no precomposed form.
+@lang	apu
+@id	ipa
+@label	IPA
+@field	text_ipa
+@description	Apurinã in the Latin orthography, as IPA (broad)
+@letters	\p{L}\p{M}\-
+@lowercase	yes
+from	to	left	right	note
+; 0. precomposed nasal vowels
+ã	ã			the letter + combining tilde written as one character
+ẽ	ẽ			the letter + combining tilde written as one character
+ĩ	ĩ			the letter + combining tilde written as one character
+õ	õ			the letter + combining tilde written as one character
+ũ	ũ			the letter + combining tilde written as one character
+ỹ	ỹ			the letter + combining tilde written as one character
+; 1. word-level exception (the marker · is removed at the end)
+ãa	ã·a	#aw	ĩ#	Awãaĩ: compound awã + aĩ, so not long (the table marks it "may be exception")
+; 2. a hyphen at the start of a suffix writes nothing
+-		#		-aãtanery
+; 3. length: a doubled vowel is the vowel and ː; a nasal vowel followed by the same oral vowel is long too (ãa), the other way round (aã) is not (paãritari)
+ee	eː			ateeneka
+aa	aː			paama
+uu	uː			nỹãkuuna
+ii	iː			no example
+oo	oː			no example
+yy	ɨː			no example
+ãã	ãː			no example
+ẽẽ	ẽː			no example
+ĩĩ	ĩː			no example
+õõ	õː			no example
+ũũ	ũː			no example
+ỹỹ	ɨ̃ː			no example
+ãa	ãː			awãatxi, ãawy, ãata, pãanaru
+ẽe	ẽː			no example (as ãa)
+ĩi	ĩː			no example (as ãa)
+õo	õː			no example (as ãa)
+ũu	ũː			no example (as ãa)
+ỹy	ɨ̃ː			no example (as ãa)
+; 4. digraphs: tx is t͡ʃ, th is c, nh is ɲ; x alone is ʃ
+tx	t͡ʃ			atãatxi, awãatxi, atxinhari
+th	c			atha, ãthe
+nh	ɲ			nhãpa, nhixerẽka, atxinhari
+x	ʃ			nhixerẽka
+; 5. y is ɨ, ỹ is ɨ̃
+ỹ	ɨ̃			asỹka, hỹtyke, nỹãkuuna
+ỹ	ɨ̃			asỹka, hỹtyke, nỹãkuuna
+y	ɨ			aryãryãte, aũkyta, ãuty, ãawy
+; 6. r is ɾ
+r	ɾ			aryãryãte, nhixerẽka
+; 7. the marker of section 1 is removed
+·				
