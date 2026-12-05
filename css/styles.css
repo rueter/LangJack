@@ -91,6 +91,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-right: 16px; /* room between the name under LangJack and the first control */
 }
 
 .brand-icon {
