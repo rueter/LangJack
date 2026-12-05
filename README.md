@@ -250,7 +250,7 @@ This release 2026-10-30 changed:
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE). Models and dictionaries downloaded from UralicNLP / Giellatekno keep their own licenses.
+Apache License 2.0, see [LICENSE](LICENSE). Models and dictionaries downloaded from UralicNLP / Giellatekno keep their own licenses. The bundled font Gentium Plus (`fonts/`) is used under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
 ---
 
