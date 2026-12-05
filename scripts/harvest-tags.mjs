@@ -64,6 +64,7 @@ function feedTags(lang) {
 function cleanDescription(s) {
   let d = String(s || '')
     .replace(/\*\*/g, '')
+    .replace(/@CODE@/g, '')
     .replace(/\s+/g, ' ')
     .replace(/^[\s:=\-–—]+/, '')
     .trim();
