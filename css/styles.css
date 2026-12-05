@@ -110,6 +110,7 @@ body {
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 500;
+  white-space: nowrap; /* "by Jack M. Rueter" stays on one line */
 }
 
 .header-controls {
@@ -1730,10 +1731,6 @@ body {
 }
 
 @media (max-width: 480px) {
-  .brand-subtitle {
-    display: none;
-  }
-
   .lang-picker-group {
     flex: 1 1 100%;
   }
