@@ -4,7 +4,7 @@
  */
 
 // Bump the suffix on every deploy so returning visitors receive the new files.
-const CACHE_NAME = 'langjack-pwa-v1.0.3-r1';
+const CACHE_NAME = 'langjack-pwa-v1.0.4-r1';
 
 const PRECACHE_ASSETS = [
   './',

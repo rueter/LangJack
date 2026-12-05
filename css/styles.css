@@ -1941,7 +1941,7 @@ details.ci-rd-box > *:not(summary) { margin-top: 4px; }
   font-size: 13px;
 }
 .footer-inner { max-width: 1200px; margin: 0 auto; }
-.footer-version { font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
+.footer-version { color: var(--text-muted); font-size: 12px; margin-top: 14px; }
 .footer-section { border-top: 1px solid var(--border-light); padding: 6px 0; }
 .footer-section > summary { cursor: pointer; font-weight: 600; color: var(--primary-dark); padding: 6px 0; }
 .footer-body { padding: 6px 0 10px; }
