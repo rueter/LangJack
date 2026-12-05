@@ -173,6 +173,12 @@ Lines starting with `#` are comments. Your own TSV, CSV, JSON or Lexc dictionari
 
 ---
 
+## Footer: version, tag reference, acknowledgments
+
+The bottom of the page shows the version (`js/version.js`; keep it equal to the manifests and to `CACHE_NAME` in `sw.js`, `node test/test_footer.js` checks that), a collapsible **What the morphological tags mean** list, and the acknowledgments (plain HTML in `index.html`, edit them there).
+
+The tag list is `data/tag-definitions.json`, made from the GiellaLT checkouts next to this repository by `node scripts/harvest-tags.mjs` (`--giellalt`, `--langs`, `--glossary` change where it reads and which languages). For each language it lists only the tags that reach the Constraint Grammar feed (`lang-xxx/src/cg3/generated-tag-list.cg3`) and takes their meaning from the `!!≈` documentation comments in `lang-xxx/src/fst/morphology/root.lexc`; a tag that language does not describe is described from `sme`, then `sma`, and a tag nobody describes is listed as such. Run it again after the lexc documentation changes.
+
 ## Feature inventory data (`data/ud-feature-inventory.json`)
 
 A compact list of which Feature=Value pairs, UPOS tags and DEPREL labels each language uses in a set of [Universal Dependencies](https://universaldependencies.org) treebanks (Uralic languages: Erzya, Moksha, Komi, Skolt Sami, North Sami, Finnish, Estonian, Veps, Nenets, Karelian, Livvi, Old Permic; plus Apurinã, Cebuano, Munduruku, Makurap, Paumari and Tagabawa), with counts. It contains names and counts only (MISC by key name, never value): no sentences, words, lemmas or glosses. It is derived from the UD treebanks; each source treebank keeps its own license (listed in `meta.sources` of the file, together with where the license was read from). The script prefers a treebank's `LICENSE.txt` over its README header when they disagree, and warns about the mismatch. Most sources are CC BY-SA 4.0 (Finnish-FTB is CC BY 4.0). Treebanks with a non-commercial license are not used: the build script skips them by default (`--exclude-licenses` defaults to `-NC-`), so none is part of the inventory (`meta.nonCommercial` is empty). `UD_Estonian-EWT` is CC BY-SA 4.0 according to its `LICENSE.txt`.

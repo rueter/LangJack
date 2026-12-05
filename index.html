@@ -425,6 +425,45 @@
 
   </main>
 
+  <!-- Footer: version, what the morphological tags mean, acknowledgments -->
+  <footer class="app-footer" id="appFooter">
+    <div class="footer-inner">
+      <div class="footer-version">LangJack <span id="appVersion">version</span></div>
+
+      <details class="footer-section" id="tagReference">
+        <summary>What the morphological tags mean</summary>
+        <div class="footer-body">
+          <p class="footer-note">The most important tags of an analysis such as <code>N+Sg+Nom</code> in alphabetical order, with their meaning from the GiellaLT lexc files and the languages that use them.</p>
+          <div class="tagref-controls">
+            <label>Used in <select id="tagRefLang" class="lang-select"></select></label>
+            <input id="tagRefSearch" type="search" placeholder="Find a tag or a word, e.g. Ill or genitive" aria-label="Find a tag">
+            <label class="tagref-check"><input type="checkbox" id="tagRefUndescribed"> also tags without a description (<span id="tagRefUndescribedCount">0</span>)</label>
+          </div>
+          <p id="tagRefStatus" class="footer-note"></p>
+          <div id="tagRefList" class="tagref-list"></div>
+          <p id="tagRefSource" class="footer-note"></p>
+        </div>
+      </details>
+
+      <details class="footer-section" id="acknowledgments">
+        <summary>Acknowledgments</summary>
+        <div class="footer-body">
+          <ul class="ack-list">
+            <li><a href="https://giellalt.github.io" target="_blank" rel="noopener">GiellaLT</a> and <a href="https://divvun.no" target="_blank" rel="noopener">Divvun</a>, UiT The Arctic University of Norway: the open morphological descriptions (<code>lang-xxx</code>) behind the analyzers, their Constraint Grammars, and the tag descriptions shown above.</li>
+            <li><a href="https://github.com/Rootroo-ltd/uralicnlpmodels" target="_blank" rel="noopener">UralicNLP</a>: the nightly analyzer models LangJack downloads, and the dictionary transducers (<a href="https://github.com/mikahama/uralicNLP/tree/master/dictionary-fst" target="_blank" rel="noopener">dictionary-fst</a>).</li>
+            <li><a href="https://www.npmjs.com/package/hfst-js" target="_blank" rel="noopener">hfst-js</a> and the HFST (Helsinki Finite-State Technology) transducer format that it reads.</li>
+            <li>jscg3 (<code>js/lib/jscg3</code>, MIT): the Constraint Grammar engine, an implementation of <a href="https://visl.sdu.dk/cg3.html" target="_blank" rel="noopener">VISL CG-3</a>.</li>
+            <li><a href="https://universaldependencies.org" target="_blank" rel="noopener">Universal Dependencies</a> and the treebank authors: the feature inventory; each treebank keeps its own license.</li>
+            <li>Ve&rsquo;rdd, for the dictionary exchange format and service.</li>
+            <li><a href="https://github.com/koskenni/twol" target="_blank" rel="noopener">koskenni/twol</a>, two-level morphology, for the Paradigm Discoverer.</li>
+            <li>Gentium Plus (SIL International, SIL Open Font License) for the text font.</li>
+          </ul>
+          <p class="footer-note">LangJack is released under the Apache License 2.0. Models and dictionaries downloaded from UralicNLP and GiellaLT keep their own licenses.</p>
+        </div>
+      </details>
+    </div>
+  </footer>
+
   <!-- Models & Dictionaries Management Modal -->
   <div id="settingsModal" class="modal-overlay">
     <div class="modal-dialog">
@@ -1078,5 +1117,6 @@
   <!-- Application Controller -->
   <script src="js/lib/lang-pins.js"></script>
   <script type="module" src="js/controllers/app.js"></script>
+  <script type="module" src="js/controllers/footer.js"></script>
 </body>
 </html>

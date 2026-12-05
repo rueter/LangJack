@@ -1931,3 +1931,38 @@ details.ci-rd-box > *:not(summary) { margin-top: 4px; }
 .custom-pos-input { padding: 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; background: var(--surface); }
 .custom-pos-input.needs-value { border-color: #f59e0b; background: var(--warning-light); }
 
+/* Footer: version, tag reference, acknowledgments */
+.app-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding: 16px 24px 28px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.footer-inner { max-width: 1200px; margin: 0 auto; }
+.footer-version { font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
+.footer-section { border-top: 1px solid var(--border-light); padding: 6px 0; }
+.footer-section > summary { cursor: pointer; font-weight: 600; color: var(--primary-dark); padding: 6px 0; }
+.footer-body { padding: 6px 0 10px; }
+.footer-note { font-size: 12px; color: var(--text-muted); margin: 6px 0; }
+.footer-body code, .tagref-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tagref-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 8px 0; }
+.tagref-controls input[type="search"] { flex: 1 1 220px; min-width: 0; padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text-main); }
+.tagref-check { display: inline-flex; align-items: center; gap: 4px; }
+.tagref-list { max-height: 360px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 4px 12px 8px; background: var(--bg); }
+.tagref-items { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 6px 14px; padding: 6px 0; }
+.tagref-langs { font-size: 11.5px; color: var(--text-muted); }
+.tagref-lang { cursor: help; text-decoration: underline dotted; }
+.tagref-tag { color: var(--primary-dark); font-weight: 600; word-break: break-all; }
+.tagref-desc { color: var(--text-main); margin: 0; }
+.tagref-none { color: var(--text-light); font-style: italic; }
+.tagref-from { color: var(--text-muted); font-size: 11.5px; }
+.tagref-empty { padding: 8px 0; }
+.ack-list { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.app-footer a { color: var(--primary); }
+@media (max-width: 640px) {
+  .app-footer { padding: 14px 16px 24px; }
+  .tagref-items { grid-template-columns: 1fr; gap: 0; }
+  .tagref-desc { margin-bottom: 6px; }
+}

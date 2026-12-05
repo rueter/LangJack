@@ -188,6 +188,9 @@ build_package() {
   mkdir -p "$STAGE_DIR/js"
   cp -r js/* "$STAGE_DIR/js/"
 
+  mkdir -p "$STAGE_DIR/data"
+  cp data/*.json "$STAGE_DIR/data/"
+
   mkdir -p "$STAGE_DIR/models"
   if [ "$PACKAGE_MODE" = "full" ]; then
     cp models/*.hfstol "$STAGE_DIR/models/"
@@ -290,6 +293,9 @@ build_pwa_package() {
 
   mkdir -p "$STAGE_DIR/js"
   cp -r js/* "$STAGE_DIR/js/"
+
+  mkdir -p "$STAGE_DIR/data"
+  cp data/*.json "$STAGE_DIR/data/"
 
   mkdir -p "$STAGE_DIR/models"
   if [ "$PACKAGE_MODE" = "full" ]; then
