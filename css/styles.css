@@ -1959,6 +1959,7 @@ details.ci-rd-box > *:not(summary) { margin-top: 4px; }
 .tagref-none { color: var(--text-light); font-style: italic; }
 .tagref-from { color: var(--text-muted); font-size: 11.5px; }
 .tagref-empty { padding: 8px 0; }
+.ack-epigraph { font-style: italic; color: var(--text-main); margin: 2px 0 8px; }
 .ack-prologue { color: var(--text-main); margin: 4px 0 6px; max-width: 80ch; }
 .ack-heading { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin: 10px 0 4px; }
 .ack-list { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
