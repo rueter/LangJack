@@ -8,7 +8,7 @@
 
 import { HfstInputStream } from '../lib/hfst/core.js';
 import { storageService } from './storage-service.js';
-import { normalizeLangCode, KNOWN_LANGUAGES, MIN_MODEL_BYTES, looksLikeTransducer, readResponseBody } from './analyzer-service.js';
+import { normalizeLangCode, KNOWN_LANGUAGES, MIN_MODEL_BYTES, looksLikeTransducer, readResponseBody, fetchBinaryResumable } from './analyzer-service.js';
 import { stripGuessTags } from './tag-mapper.js';
 import { formatGloss } from './gloss-format.js';
 import { SpellRelaxService } from './spell-relax-service.js';
@@ -138,6 +138,24 @@ export function normalizeCustomPos(pos) {
 /** Id prefix of dictionary transducers the user uploaded (private: kept only in this browser). */
 export const UPLOADED_DICT_PREFIX = 'custom_dict_';
 
+/**
+ * The three UralicNLP dictionary transducers (uralicNLP/dictionary-fst). Each covers different source languages, so all three
+ * are needed: the generator has rus, sme, sms, nob, myv, sma, olo, udm, smn, swe, smj ...; analyser-gt-desc has fin, kpv, eng, mdf,
+ * liv, mhr, deu, mns, hun, est, lav, fkv ...; analyser-gt-norm has fin, mrj, yrk, vro, est, sje, swe, eng.
+ * `packaged` is the older copy a full build carries in models/ (replaced by the download, so the same data is not held twice).
+ */
+export const FST_DICTIONARY_FILES = [
+  { id: 'uralic_full_dictionary', file: 'generator-gt-norm.hfstol', packaged: 'models/dictionary-generator.hfstol', name: 'Full UralicNLP Dictionary Transducer (nightly)' },
+  { id: 'uralic_dict_analyser_desc', file: 'analyser-gt-desc.hfstol', packaged: 'models/dictionary-analyser.hfstol', name: 'UralicNLP Dictionary Analyser, desc (nightly)' },
+  { id: 'uralic_dict_analyser_norm', file: 'analyser-gt-norm.hfstol', packaged: null, name: 'UralicNLP Dictionary Analyser, norm (nightly)' }
+];
+const FST_DICTIONARY_BASES = [
+  'https://raw.githubusercontent.com/Rootroo-ltd/uralicnlpmodels/main/nightly/dictionary/',
+  'https://models.uralicnlp.com/nightly/dictionary/'
+];
+
+const megabytes = (n) => `${(n / 1024 / 1024).toFixed(1)} MB`;
+
 export class DictionaryService {
   constructor() {
     this.dictGenerators = []; // Array of Hfst instances (generator-norm, analyser)
@@ -147,6 +165,9 @@ export class DictionaryService {
     this.isLoaded = false;
     this.customEntriesCache = [];
     this.bundledEntries = []; // Packaged TSV dictionary entries (e.g. apu-por)
+    this.fstDicts = new Map(); // FST_DICTIONARY_FILES id -> Hfst of the downloaded copy
+    this.packagedHfst = new Map(); // packaged path -> Hfst
+    this.dictLoadReport = []; // what was loaded and what failed, for the settings panel: [{ name, source, ok, size?, error?, optional? }]
 
     // Pre-packaged dictionary model paths
     this.packagedDictPaths = [
@@ -171,19 +192,29 @@ export class DictionaryService {
    */
   async loadAvailableDictionaries() {
     this.dictGenerators = [];
+    this.fstDicts.clear();
+    this.packagedHfst.clear();
+    this.dictLoadReport = [];
 
-    // Check IndexedDB first for a downloaded full dictionary model
-    try {
-      const saved = await storageService.getModel('uralic_full_dictionary');
-      if (saved && saved.buffer) {
+    // Check IndexedDB first for the downloaded dictionary transducers (up to three, each with its own source languages)
+    const downloadedIds = new Set();
+    for (const d of FST_DICTIONARY_FILES) {
+      try {
+        const saved = await storageService.getModel(d.id);
+        if (!saved || !saved.buffer) continue;
         const hfst = HfstInputStream.fromBuffer(saved.buffer).read();
         this.dictGenerators.push(hfst);
-        this.activeDictId = saved.id;
-        this.activeDictName = saved.name || 'Full UralicNLP Dictionary Transducer (nightly)';
+        this.fstDicts.set(d.id, hfst);
+        downloadedIds.add(d.id);
+        this.dictLoadReport.push({ name: saved.name || d.name, source: 'downloaded', ok: true, size: saved.size || saved.buffer.byteLength });
+        if (d.id === 'uralic_full_dictionary' || !this.isLoaded) {
+          this.activeDictId = saved.id;
+          this.activeDictName = saved.name || d.name;
+        }
         this.isLoaded = true;
+      } catch (e) {
+        this.dictLoadReport.push({ name: d.name, source: 'downloaded', ok: false, error: (e && e.message) || String(e) });
       }
-    } catch (e) {
-      // Safe to ignore if IndexedDB is empty
     }
 
     // Private dictionaries the user uploaded earlier (kept in this browser): newest first, ahead of the packaged ones
@@ -211,13 +242,19 @@ export class DictionaryService {
     }
 
     for (const path of this.packagedDictPaths) {
+      // a downloaded (newer) copy of the same transducer is already loaded: do not hold the older one as well
+      if (FST_DICTIONARY_FILES.some((d) => d.packaged === path && downloadedIds.has(d.id))) continue;
       try {
         const buffer = await fetchBinary(path);
         const hfst = HfstInputStream.fromBuffer(buffer).read();
         this.dictGenerators.push(hfst);
+        this.packagedHfst.set(path, hfst);
+        this.dictLoadReport.push({ name: path, source: 'packaged', ok: true, size: buffer.byteLength });
         this.isLoaded = true;
       } catch (err) {
-        // Safe to ignore if individual file is optional
+        // a lite build or the web page has no packaged dictionaries, which is fine, but a full build that cannot read one
+        // must say so: that used to look like "the dictionary does nothing"
+        this.dictLoadReport.push({ name: path, source: 'packaged', ok: false, optional: true, error: (err && err.message) || String(err) });
       }
     }
 
@@ -354,6 +391,77 @@ export class DictionaryService {
       this.activeDictId = next ? next[0] : null;
       this.activeDictName = next ? next[1].name : `Uralic Dictionaries (${this.dictGenerators.length} transducers loaded)`;
     }
+  }
+
+  /** What the dictionary transducers did at start-up, one line each, for the settings panel: "✓ name (source, size)" or "✗ name: why". */
+  dictStatusLines() {
+    const lines = this.dictLoadReport.map((r) => {
+      if (r.ok) return `✓ ${r.name} (${r.source}, ${megabytes(r.size || 0)})`;
+      const why = r.optional ? `${r.error} (not in this build?)` : r.error;
+      return `✗ ${r.name}: ${why}`;
+    });
+    for (const [, u] of this.uploadedDicts) lines.push(`✓ ${u.name} (uploaded)`);
+    return lines;
+  }
+
+  /** Candidate URLs of one of the three dictionary transducers, the most reliable first. */
+  getFstDictionaryUrls(file) {
+    return FST_DICTIONARY_BASES.map((base) => `${base}${file}`);
+  }
+
+  /**
+   * Downloads one dictionary transducer (with resume after a dropped connection), loads it, and keeps it in this browser.
+   * It replaces the older copy of the same transducer, downloaded or packaged.
+   */
+  async downloadFstDictionary(entry, onProgress = null) {
+    let lastError = null;
+    for (const url of this.getFstDictionaryUrls(entry.file)) {
+      try {
+        const { buffer, attempts } = await fetchBinaryResumable(`${url}?_t=${Date.now()}`, { onProgress, fetchOptions: { cache: 'reload' } });
+        if (!looksLikeTransducer(buffer)) {
+          lastError = new Error(`${url} did not send a transducer (${buffer.byteLength} bytes)`);
+          continue;
+        }
+        const hfst = HfstInputStream.fromBuffer(buffer).read();
+        const replaced = [this.fstDicts.get(entry.id), entry.packaged ? this.packagedHfst.get(entry.packaged) : null].filter(Boolean);
+        if (replaced.length) this.dictGenerators = this.dictGenerators.filter((g) => !replaced.includes(g));
+        if (entry.packaged) this.packagedHfst.delete(entry.packaged);
+        this.fstDicts.set(entry.id, hfst);
+        this.dictGenerators.push(hfst);
+        this.isLoaded = true;
+        await storageService.saveModel(entry.id, entry.name, 'dictionary', buffer);
+        if (entry.id === 'uralic_full_dictionary' || !this.activeDictId) { this.activeDictId = entry.id; this.activeDictName = entry.name; }
+        this.dictLoadReport = this.dictLoadReport.filter((r) => r.name !== entry.name && r.name !== entry.packaged);
+        this.dictLoadReport.push({ name: entry.name, source: 'downloaded', ok: true, size: buffer.byteLength });
+        return { id: entry.id, file: entry.file, name: entry.name, size: buffer.byteLength, sourceUrl: url, attempts };
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw new Error(`${entry.file}: ${lastError ? lastError.message : 'all mirrors unreachable'}`);
+  }
+
+  /**
+   * Downloads all three UralicNLP dictionary transducers, one after the other. One that fails does not stop the others;
+   * it throws only when none could be had. Progress: onProgress({ index, count, file, received, total, percent }).
+   * Resolves with [{ id, file, name, size, sourceUrl } | { id, file, error }].
+   */
+  async downloadAllDictionaries(onProgress = null) {
+    const results = [];
+    for (let i = 0; i < FST_DICTIONARY_FILES.length; i++) {
+      const entry = FST_DICTIONARY_FILES[i];
+      try {
+        results.push(await this.downloadFstDictionary(entry, (received, total, percent) => {
+          if (onProgress) onProgress({ index: i, count: FST_DICTIONARY_FILES.length, file: entry.file, received, total, percent });
+        }));
+      } catch (err) {
+        results.push({ id: entry.id, file: entry.file, error: err.message });
+      }
+    }
+    if (results.every((r) => r.error)) {
+      throw new Error(`Failed to download the UralicNLP dictionaries: ${results.map((r) => r.error).join('; ')}`);
+    }
+    return results;
   }
 
   /**

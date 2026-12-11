@@ -3672,6 +3672,18 @@ export class WorkbenchApp {
     const diEl = document.getElementById('activeDictName');
     if (anEl) anEl.textContent = analyzerService.activeModelName;
     if (diEl) diEl.textContent = dictionaryService.activeDictName;
+    // which dictionary transducers are loaded, and which could not be: a load that fails must not be invisible
+    const stEl = document.getElementById('dictStatusLines');
+    if (stEl) {
+      stEl.replaceChildren();
+      for (const line of dictionaryService.dictStatusLines()) {
+        const div = document.createElement('div');
+        div.textContent = line;
+        // a failure is red; a packaged file that is simply not in this build (the web page, a lite build) is not an alarm
+        if (line.startsWith('\u2717') && !line.includes('not in this build')) div.style.color = 'var(--danger, #b3261e)';
+        stEl.appendChild(div);
+      }
+    }
   }
 
   async renderCustomEntriesTable() {
@@ -4273,13 +4285,18 @@ export class WorkbenchApp {
     if (progressEl) progressEl.style.display = 'block';
 
     try {
-      this.showToast('Downloading UralicNLP multi-language dictionary transducer...', 'info');
-      await dictionaryService.downloadAndLoadDictionary(null, (received, total, pct) => {
-        if (progressBar) progressBar.style.width = `${pct}%`;
-        if (progressText) progressText.textContent = `${pct}% (${(received / 1024 / 1024).toFixed(1)} MB)`;
+      this.showToast('Downloading the three UralicNLP dictionary transducers...', 'info');
+      const results = await dictionaryService.downloadAllDictionaries((p) => {
+        if (progressBar) progressBar.style.width = `${p.percent}%`;
+        if (progressText) progressText.textContent = `${p.index + 1}/${p.count} ${p.file}: ${p.percent}% (${(p.received / 1024 / 1024).toFixed(1)} MB)`;
       });
       this.updateModelStatusDisplay();
-      this.showToast('Full UralicNLP dictionary loaded & activated!', 'success');
+      const failed = results.filter((r) => r.error);
+      if (failed.length) {
+        this.showToast(`Loaded ${results.length - failed.length} of ${results.length} dictionaries. Failed: ${failed.map((r) => r.error).join('; ')}`, 'error');
+      } else {
+        this.showToast('All three UralicNLP dictionaries loaded & activated!', 'success');
+      }
       if (this.sentences.length > 0) this.relookupAllGlosses();
     } catch (err) {
       this.showToast('Dictionary download error: ' + err.message, 'error');

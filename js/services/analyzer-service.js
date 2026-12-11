@@ -115,28 +115,108 @@ export function looksLikeTransducer(buffer) {
   return !/^(?:version https:\/\/git-lfs|<!doctype|<html)/i.test(head);
 }
 
-/** Reads a response body to an ArrayBuffer, reporting progress (received, total, percent) when asked. */
+/**
+ * Reads a response body to an ArrayBuffer, reporting progress (received, total, percent) when asked.
+ * With a known length the bytes go straight into one buffer, so a 70 MB model needs 70 MB, not the chunks plus a second copy.
+ */
 export async function readResponseBody(resp, onProgress = null) {
   if (resp.body && typeof resp.body.getReader === 'function') {
     const contentLength = +(resp.headers.get('Content-Length') || 0);
     const reader = resp.body.getReader();
-    let receivedLength = 0;
-    const chunks = [];
+    const sink = new ByteSink(contentLength);
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value);
-      receivedLength += value.length;
-      if (onProgress) onProgress(receivedLength, contentLength, contentLength > 0 ? Math.round((receivedLength / contentLength) * 100) : 0);
+      sink.push(value);
+      if (onProgress) onProgress(sink.length, contentLength, contentLength > 0 ? Math.min(100, Math.round((sink.length / contentLength) * 100)) : 0);
     }
-    const all = new Uint8Array(receivedLength);
-    let position = 0;
-    for (const chunk of chunks) { all.set(chunk, position); position += chunk.length; }
-    return all.buffer;
+    return sink.toArrayBuffer();
   }
   const buffer = await resp.arrayBuffer();
   if (onProgress) onProgress(buffer.byteLength, buffer.byteLength, 100);
   return buffer;
+}
+
+/**
+ * Collects the pieces of a download in one growing buffer. Started with the announced length it is filled in place; if more
+ * arrives than announced (a compressed answer announces the compressed length) it grows, and with no length it starts small.
+ */
+class ByteSink {
+  constructor(expected = 0) {
+    this.bytes = new Uint8Array(expected > 0 ? expected : 1 << 20);
+    this.length = 0;
+  }
+  push(chunk) {
+    const need = this.length + chunk.length;
+    if (need > this.bytes.length) {
+      const grown = new Uint8Array(Math.max(need, this.bytes.length * 2));
+      grown.set(this.bytes.subarray(0, this.length));
+      this.bytes = grown;
+    }
+    this.bytes.set(chunk, this.length);
+    this.length = need;
+  }
+  toArrayBuffer() {
+    return this.length === this.bytes.length ? this.bytes.buffer : this.bytes.buffer.slice(0, this.length);
+  }
+}
+
+/** True for a failure that asking again cannot cure: the file is not there, or the request is refused. */
+function isFinalHttpError(status) {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429 && status !== 416;
+}
+
+/**
+ * Downloads a large file to an ArrayBuffer and survives a dropped connection: what has arrived is kept and the rest is asked for
+ * with a Range request (a plain GET again when the server does not do ranges), up to `retries` more times.
+ * Resolves with { buffer, status, attempts }; rejects with the last error. `onProgress(received, total, percent)` as readResponseBody.
+ * Used for the dictionary transducers (65-70 MB), where one unsteady minute used to end the whole download at 75-85%.
+ */
+export async function fetchBinaryResumable(url, { onProgress = null, retries = 4, retryDelayMs = 1500, fetchOptions = undefined } = {}) {
+  let sink = null;
+  let total = 0;
+  let lastError = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    if (attempt > 0 && retryDelayMs > 0) await new Promise((res) => setTimeout(res, retryDelayMs * attempt));
+    try {
+      const resuming = !!sink && sink.length > 0 && total > 0;
+      const options = { ...(fetchOptions || {}) };
+      if (resuming) options.headers = { ...(options.headers || {}), Range: `bytes=${sink.length}-` };
+      const r = await fetch(url, Object.keys(options).length ? options : undefined);
+      if (!r.ok) {
+        const err = new Error(`HTTP ${r.status} ${r.statusText || ''}`.trim());
+        err.final = isFinalHttpError(r.status);
+        throw err;
+      }
+      if (resuming && r.status !== 206) sink = null; // the server answered the whole file again: start the count over
+      const announced = +(r.headers.get('Content-Length') || 0);
+      if (!sink) {
+        total = r.status === 206 ? total : announced;
+        sink = new ByteSink(total);
+      }
+      if (!r.body || typeof r.body.getReader !== 'function') {
+        const whole = new Uint8Array(await r.arrayBuffer());
+        sink = new ByteSink(whole.length);
+        sink.push(whole);
+        total = whole.length;
+      } else {
+        const reader = r.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          sink.push(value);
+          if (onProgress) onProgress(sink.length, total, total > 0 ? Math.min(100, Math.round((sink.length / total) * 100)) : 0);
+        }
+      }
+      if (total > 0 && sink.length < total) throw new Error(`the connection ended after ${sink.length} of ${total} bytes`);
+      return { buffer: sink.toArrayBuffer(), status: r.status, attempts: attempt + 1 };
+    } catch (err) {
+      lastError = err;
+      if (err && err.final) break;
+      if (!(total > 0)) sink = null; // an unknown length cannot be resumed
+    }
+  }
+  throw lastError || new Error('download failed');
 }
 
 async function fetchBinary(path) {
