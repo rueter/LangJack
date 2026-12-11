@@ -549,6 +549,17 @@
           <div><strong>Active Dictionary:</strong> <span id="activeDictName">Loading...</span></div>
           <!-- Which dictionary transducers loaded (and which did not) -->
           <div id="dictStatusLines" style="margin-top: 6px; font-size: 12px; color: var(--text-muted);"></div>
+          <!-- Entries per language pair and direction (collapsed; from data/dictionary-coverage.json) -->
+          <details id="dictCoverage" class="dict-coverage" style="margin-top: 6px; font-size: 12px;">
+            <summary style="cursor: pointer; color: var(--text-muted);">Dictionary coverage: language pairs, both directions</summary>
+            <div id="dictCoverageCurrent" style="margin: 6px 0; font-weight: 600;"></div>
+            <label>Source language <select id="dictCoverageSource" class="lang-select"></select></label>
+            <table class="dict-coverage-table" style="margin-top: 6px; border-collapse: collapse; width: 100%;">
+              <thead><tr><th style="text-align: left;">Language</th><th id="dictCoverageHead" style="text-align: right;"></th><th id="dictCoverageHeadReverse" style="text-align: right;"></th><th style="text-align: left;">File</th></tr></thead>
+              <tbody id="dictCoverageBody"></tbody>
+            </table>
+            <div id="dictCoverageNote" style="margin-top: 4px; color: var(--text-muted);"></div>
+          </details>
           <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button id="downloadDictBtn" class="btn btn-secondary btn-sm">⬇️ Download UralicNLP Dictionary FSTs (3 files, about 150 MB)</button>
             <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
@@ -598,6 +609,23 @@
             </div>
             <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
               The chosen target language will be the first to show up in token cards and dictionary lookups, while all other offered translations remain accessible.
+            </div>
+          </div>
+
+          <!-- Workbench tabs opened from a web page (floater button, context menu) -->
+          <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+            <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px; color: var(--text-main);">Workbench tabs opened from a web page:</div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <label for="settingsWorkbenchTabLimit">At most</label>
+              <select id="settingsWorkbenchTabLimit" class="lang-select" style="min-width: 60px;" title="How many workbench tabs the floater and the context menu may open">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+              </select>
+              <span>tabs</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+              A new workbench opens right next to the page it came from. When that many are open, the one opened longest ago is reused for the new text, so what was in it is replaced.
             </div>
           </div>
         </div>
@@ -1139,5 +1167,6 @@
   <script src="js/lib/lang-pins.js"></script>
   <script type="module" src="js/controllers/app.js"></script>
   <script type="module" src="js/controllers/footer.js"></script>
+  <script type="module" src="js/controllers/dictionary-coverage.js"></script>
 </body>
 </html>

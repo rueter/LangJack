@@ -10,6 +10,7 @@ import { analyzerService, normalizeLangCode, KNOWN_LANGUAGES } from './js/servic
 import { dictionaryService } from './js/services/dictionary-service.js';
 import { storageService } from './js/services/storage-service.js';
 import { stripGuessTags } from './js/services/tag-mapper.js';
+import { openWorkbenchTab, DEFAULT_TAB_LIMIT } from './js/lib/workbench-tabs.js';
 
 // Cross-browser WebExtension compatibility alias: maps browser to chrome if needed
 if (typeof globalThis.chrome === 'undefined' && typeof globalThis.browser !== 'undefined') {
@@ -17,6 +18,47 @@ if (typeof globalThis.chrome === 'undefined' && typeof globalThis.browser !== 'u
 }
 
 let isServicesInitialized = false;
+
+// The workbench tabs opened from a page (floater button, context menu): next to the page, and at most the number the user
+// chose in the workbench Settings (js/lib/workbench-tabs.js). The ids are kept for this browser session only: tab ids start
+// again with the next start of the browser.
+let workbenchTabIdsInMemory = [];
+const workbenchTabStore = {
+  async get() {
+    try {
+      if (chrome?.storage?.session) {
+        const r = await chrome.storage.session.get('workbench_tab_ids');
+        return Array.isArray(r.workbench_tab_ids) ? r.workbench_tab_ids : [];
+      }
+    } catch (_) {}
+    return workbenchTabIdsInMemory;
+  },
+  async set(ids) {
+    workbenchTabIdsInMemory = ids;
+    try { if (chrome?.storage?.session) await chrome.storage.session.set({ workbench_tab_ids: ids }); } catch (_) {}
+  }
+};
+
+/** Opens the workbench with `query` (text, lang, tgt) in a tab next to `opener`, reusing one when the limit is reached. */
+export async function openWorkbenchFromPage(query, opener = null) {
+  const base = chrome.runtime?.getURL ? chrome.runtime.getURL('index.html') : 'index.html';
+  const url = `${base}${query ? `?${query}` : ''}`;
+  const limit = await storageService.getSetting('ui_workbench_tab_limit', DEFAULT_TAB_LIMIT);
+  return openWorkbenchTab({
+    url,
+    workbenchUrl: base,
+    opener,
+    limit,
+    store: workbenchTabStore,
+    api: {
+      create: (o) => chrome.tabs.create(o),
+      get: (id) => chrome.tabs.get(id),
+      update: (id, props) => chrome.tabs.update(id, props),
+      focusWindow: (windowId) => (chrome.windows?.update ? chrome.windows.update(windowId, { focused: true }) : null)
+    }
+  });
+}
+
 
 export async function ensureServices(lang = null) {
   try {
@@ -846,9 +888,10 @@ export async function handleContextMenuClick(info, tab) {
   // 1. Glosser item (Move selection to Annotator/Glosser Workbench)
   if (info.menuItemId === 'hfst_move_to_annotator') {
     const encodedText = encodeURIComponent(selection);
-    const url = `index.html?text=${encodedText}&lang=${srcLang}&tgt=${currentTgt || 'all'}`;
+    const query = `text=${encodedText}&lang=${srcLang}&tgt=${currentTgt || 'all'}`;
+    const url = `index.html?${query}`;
     if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
-      chrome.tabs.create({ url });
+      await openWorkbenchFromPage(query, tab || null);
     }
     return { action: 'glosser', url, text: selection, srcLang, tgtLang: currentTgt };
   }
@@ -1236,8 +1279,14 @@ if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
     if (message.action === 'open_annotator') {
       const text = encodeURIComponent((message.text || '').trim());
       const lang = normalizeLangCode(message.lang || 'myv');
-      chrome.tabs?.create?.({ url: `index.html?text=${text}&lang=${lang}` });
-      sendResponse({ ok: true });
+      (async () => {
+        try {
+          if (chrome.tabs?.create) await openWorkbenchFromPage(`text=${text}&lang=${lang}`, sender?.tab || null);
+          sendResponse({ ok: true });
+        } catch (err) {
+          sendResponse({ ok: false, error: err.message });
+        }
+      })();
       return true;
     }
 

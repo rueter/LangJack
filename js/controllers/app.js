@@ -16,6 +16,7 @@ import { HfstRawExporter } from '../services/hfst-raw-exporter.js';
 import { cg3Service, splitLangPrefix } from '../services/cg3-service.js';
 import { generateLemmaParadigm, formatCells } from '../services/lemma-paradigm.js';
 import { InterlinearExporter } from '../services/interlinear-exporter.js';
+import { clampTabLimit, DEFAULT_TAB_LIMIT } from '../lib/workbench-tabs.js';
 import { VerddExporter } from '../services/verdd-exporter.js';
 import { storageService } from '../services/storage-service.js';
 import { tabsToSpaces } from '../services/text-spaces.js';
@@ -254,6 +255,7 @@ export class WorkbenchApp {
       // Restore saved settings or session
       const savedSrc = await storageService.getSetting('ui_src_lang', 'myv');
       const savedTgt = await storageService.getSetting('ui_tgt_lang', 'all');
+      if (this.settingsWorkbenchTabLimit) this.settingsWorkbenchTabLimit.value = String(clampTabLimit(await storageService.getSetting('ui_workbench_tab_limit', DEFAULT_TAB_LIMIT)));
 
       this.srcLang = normalizeLangCode(savedSrc);
       this.targetLang = savedTgt === 'all' ? 'all' : normalizeLangCode(savedTgt);
@@ -332,6 +334,7 @@ export class WorkbenchApp {
     this.tgtLangSelect = document.getElementById('tgtLangSelect');
     this.workspaceGlossLangSelect = document.getElementById('workspaceGlossLangSelect');
     this.settingsDefaultTgtLang = document.getElementById('settingsDefaultTgtLang');
+    this.settingsWorkbenchTabLimit = document.getElementById('settingsWorkbenchTabLimit');
 
     // Language lists in ISO order, with 📌 pins that keep the languages in use on top (js/lib/lang-pins.js)
     const pins = globalThis.LangPins;
@@ -472,6 +475,13 @@ export class WorkbenchApp {
     this.tgtLangSelect?.addEventListener('change', (e) => this.handleGlossLangChange(e.target.value));
     this.workspaceGlossLangSelect?.addEventListener('change', (e) => this.handleGlossLangChange(e.target.value));
     this.settingsDefaultTgtLang?.addEventListener('change', (e) => this.handleGlossLangChange(e.target.value));
+    // how many workbench tabs the floater and the context menu may open (background.js reads it each time)
+    this.settingsWorkbenchTabLimit?.addEventListener('change', async (e) => {
+      const limit = clampTabLimit(e.target.value);
+      e.target.value = String(limit);
+      await storageService.setSetting('ui_workbench_tab_limit', limit);
+      this.showToast(`The floater and the context menu will open at most ${limit} workbench tab${limit === 1 ? '' : 's'}.`, 'info');
+    });
 
     this.analyzeBtn.addEventListener('click', () => this.handleAnalyze());
 
@@ -3672,6 +3682,7 @@ export class WorkbenchApp {
     const diEl = document.getElementById('activeDictName');
     if (anEl) anEl.textContent = analyzerService.activeModelName;
     if (diEl) diEl.textContent = dictionaryService.activeDictName;
+    window.dispatchEvent(new Event('langjack-dict-changed')); // the coverage section shows what is loaded
     // which dictionary transducers are loaded, and which could not be: a load that fails must not be invisible
     const stEl = document.getElementById('dictStatusLines');
     if (stEl) {

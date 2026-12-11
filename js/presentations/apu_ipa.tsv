@@ -10,7 +10,12 @@
 @field	text_ipa
 @description	Apurinã in the Latin orthography, as IPA (broad)
 @letters	\p{L}\p{M}\-
+@class	V	aeiouyãẽĩõũỹɨ
 @lowercase	yes
+; Exceptions, word by word: the spelling does not show what the word needs, so no rule with a context can say it. The word is
+; written as given and no rule touches it. Whole words only (an inflected form needs a line of its own). Add one line per word:
+;   @word<TAB>written<TAB>IPA<TAB>note
+@word	aiku	aiku	three syllables, a.i.ku: its i is a vowel (the rules below agree; listed as the model of an exception)
 from	to	left	right	note
 ; 0. precomposed nasal vowels
 ã	ã			the letter + combining tilde written as one character
@@ -47,11 +52,16 @@ tx	t͡ʃ			atãatxi, awãatxi, atxinhari
 th	c			atha, ãthe
 nh	ɲ			nhãpa, nhixerẽka, atxinhari
 x	ʃ			nhixerẽka
-; 5. y is ɨ, ỹ is ɨ̃
+; 5. i is j when it begins a syllable: word-initially before a vowel, and between two vowels (a vowel may carry the length mark ː);
+;    between consonants, and before a consonant or at the end of a word, it is the vowel i, so aiku has three syllables (a.i.ku)
+i	j	#	{V}	word-initial i before a vowel is j
+i	j	{V}ː?	{V}	i between vowels is j
+; 6. y is ɨ, ỹ is ɨ̃
 ỹ	ɨ̃			asỹka, hỹtyke, nỹãkuuna
 ỹ	ɨ̃			asỹka, hỹtyke, nỹãkuuna
 y	ɨ			aryãryãte, aũkyta, ãuty, ãawy
-; 6. r is ɾ
+; 7. r is ɾ, w is ɰ (the voiced velar approximant)
 r	ɾ			aryãryãte, nhixerẽka
-; 7. the marker of section 1 is removed
+w	ɰ			awãatxi, ãawy, Awãaĩ (the exception of section 1 has already seen the w)
+; 8. the marker of section 1 is removed
 ·				

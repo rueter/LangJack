@@ -158,12 +158,42 @@ const apu = parsePresentation(fs.readFileSync(new URL('../js/presentations/apu_i
   assert.strictEqual(out('asỹka'), 'asɨ̃ka', 'ỹ is ɨ̃');
   assert.strictEqual(out('nhixerẽka'), 'ɲiʃeɾẽka', 'nh is ɲ, x is ʃ');
   assert.strictEqual(out('atha ãthe'), 'aca ãce', 'th is c');
-  assert.strictEqual(out('awãatxi'), 'awãːt͡ʃi', 'tx is t͡ʃ, ãa is ãː');
-  assert.strictEqual(out('Awãaĩ'), 'awãaĩ', 'the compound is the exception');
+  assert.strictEqual(out('awãatxi'), 'aɰãːt͡ʃi', 'w is ɰ, tx is t͡ʃ, ãa is ãː');
+  assert.strictEqual(out('Awãaĩ'), 'aɰãaĩ', 'the compound is the exception (ãa not long), w is ɰ');
+  assert.strictEqual(out('ãawy'), 'ãːɰɨ', 'w is ɰ');
   assert.strictEqual(out('paama nỹãkuuna'), 'paːma nɨ̃ãkuːna', 'aa is aː, uu is uː');
   assert.strictEqual(out('ii oo yy ãã ĩĩ ỹỹ ũu paãri'), 'iː oː ɨː ãː ĩː ɨ̃ː ũː paãɾi', 'every doubled vowel is long; a nasal + the oral vowel too, the other way round not');
   assert.strictEqual(out('pa\u0303anaru asy\u0303ka'), 'pãːnaɾu asɨ̃ka', 'a letter + combining tilde is read as the precomposed vowel');
   assert.strictEqual(out('-aãtanery').startsWith('aãta'), true, 'the hyphen of a suffix writes nothing');
+  // i: j between two vowels and word-initially before a vowel; i between consonants; aiku has three syllables (a.i.ku).
+  // ia, aia, aːia, pik are patterns for the contexts, not Apurinã words
+  assert.strictEqual(out('aiku'), 'aiku', 'aiku has three syllables: its i is a vowel, not j');
+  assert.strictEqual(out('ia'), 'ja', 'word-initial i before a vowel is j');
+  assert.strictEqual(out('aia'), 'aja', 'i between vowels is j');
+  assert.strictEqual(out('aːia'), 'aːja', 'a long vowel before it makes no difference');
+  assert.strictEqual(out('pik'), 'pik', 'i between consonants is i');
+  assert.strictEqual(out('ĩa aĩa'), 'ĩa aĩa', 'the nasal ĩ is not touched');
+}
+// @word: a word-level exception list, applied before the rules and left alone by them
+{
+  const src = '@lang\txx\n@id\tipa\n@class\tV\tai\n@word\tsia\tsi.a\tthe i is a vowel here\n@word\tKaia\tka.ia\tgiven in capitals\nfrom\tto\tleft\tright\ni\tj\t#\t{V}\ni\tj\t{V}\t{V}\n';
+  const def = parsePresentation(src, 'xx_ipa.tsv');
+  assert.strictEqual(def.words.size, 2);
+  assert.strictEqual(convertText(def, 'sia'), 'si.a', 'the exception is given as listed, the rules do not touch it');
+  assert.strictEqual(convertText(def, 'Sia, SIA'), 'si.a, si.a', 'compared in lower case, like the rules');
+  assert.strictEqual(convertText(def, 'kaia'), 'ka.ia', 'a listed key written with capitals still matches');
+  assert.strictEqual(convertText(def, 'aia'), 'aja', 'a word not in the list goes through the rules');
+  assert.strictEqual(convertText(def, 'siaa'), 'siaa', 'whole words only: a longer word is not the exception, it goes through the rules');
+  assert.throws(() => parsePresentation('@lang\txx\n@id\tipa\n@word\tsia\n', 'x'), /@word needs the written form and its result/);
+  assert.throws(() => parsePresentation('@lang\txx\n@id\tipa\n@word\tsia\ta\n@word\tSIA\tb\n', 'x'), /listed twice/);
+  // the exceptions are also checked by the examples table, like any rule
+  const res = checkPresentation(def, 'lit\tipa\nsia\tsi.a\naia\taja\n');
+  assert.deepStrictEqual(res.failures, []);
+}
+{
+  // aiku is listed in the Apurinã file as the model of an exception, and says what the rules say
+  assert.strictEqual(apu.words.get('aiku'), 'aiku');
+  assert.strictEqual(convertText(apu, 'Aiku'), 'aiku');
 }
 console.log('✓ Apurinã');
 

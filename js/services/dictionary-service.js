@@ -23,6 +23,7 @@ export const FST_DICTIONARY_LANGUAGES = {
   sme: 'North Sami',
   smn: 'Inari Sami',
   sma: 'South Sami',
+  sje: 'Pite Sami', // a source language of analyser-gt-norm (19,780 entries), analyser and generator exist upstream
   kpv: 'Komi-Zyrian',
   koi: 'Komi-Permyak',
   udm: 'Udmurt',
@@ -139,9 +140,11 @@ export function normalizeCustomPos(pos) {
 export const UPLOADED_DICT_PREFIX = 'custom_dict_';
 
 /**
- * The three UralicNLP dictionary transducers (uralicNLP/dictionary-fst). Each covers different source languages, so all three
- * are needed: the generator has rus, sme, sms, nob, myv, sma, olo, udm, smn, swe, smj ...; analyser-gt-desc has fin, kpv, eng, mdf,
- * liv, mhr, deu, mns, hun, est, lav, fkv ...; analyser-gt-norm has fin, mrj, yrk, vro, est, sje, swe, eng.
+ * The three UralicNLP dictionary transducers (uralicNLP/dictionary-fst). Each covers different SOURCE languages (the code before the
+ * colon in the lexc line, `myv_васта:mdf_пола`, which is what a lookup starts from), so all three are needed. The target side (after
+ * the colon) has its own, wider set of languages. Source languages: the generator rus, sme, sms, nob, myv, sma, olo, udm, smn, swe,
+ * smj ...; analyser-gt-desc fin, kpv, eng, mdf, liv, mhr, deu, mns, hun, est, lav, fkv ...; analyser-gt-norm fin, mrj, yrk, vro,
+ * est, sje, swe, eng (the last one in both directions).
  * `packaged` is the older copy a full build carries in models/ (replaced by the download, so the same data is not held twice).
  */
 export const FST_DICTIONARY_FILES = [
@@ -402,6 +405,15 @@ export class DictionaryService {
     });
     for (const [, u] of this.uploadedDicts) lines.push(`✓ ${u.name} (uploaded)`);
     return lines;
+  }
+
+  /** The names of the dictionary transducer files that are loaded now (downloaded or packaged), e.g. 'analyser-gt-desc.hfstol'. */
+  loadedFstFiles() {
+    const files = new Set();
+    for (const d of FST_DICTIONARY_FILES) {
+      if (this.fstDicts.has(d.id) || (d.packaged && this.packagedHfst.has(d.packaged))) files.add(d.file);
+    }
+    return files;
   }
 
   /** Candidate URLs of one of the three dictionary transducers, the most reliable first. */

@@ -21,6 +21,12 @@
  *                                          @when; a bare `@when` ends the condition. Homographs are told apart this way (+Hom1,
  *                                          +Hom2 ...). With no analysis (plain text) such rules are skipped. Put them before
  *                                          the general rule whose result they change.
+ *   @word        written <TAB> result <TAB> note
+ *                                          a word-level exception: this written form (compared in lower case when @lowercase is
+ *                                          on) is given exactly as `result`, and no rule touches it. Use it for what no rule with a
+ *                                          context can say (a word whose spelling does not show its syllables). Whole words only:
+ *                                          an inflected form is a word of its own and needs its own line. One line per word;
+ *                                          the same word twice is an error.
  *   from <TAB> to <TAB> left <TAB> right <TAB> note        one rewrite rule per line
  *
  * `from` is the text to replace (it may hold {CLASS}), `to` what it becomes (empty or left out: the text is deleted). `left` and `right` are
@@ -44,9 +50,10 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function parsePresentation(text, source = '') {
   const def = {
     lang: '', id: '', label: '', field: '', description: '', letters: '\\p{L}\\p{M}', lowercase: true, alphabet: '',
-    classes: {}, rules: [], source
+    classes: {}, rules: [], words: new Map(), source
   };
   let when = null;
+  const wordLines = [];
   const lines = String(text == null ? '' : text).replace(/^﻿/, '').split(/\r?\n/);
   let first = true;
   lines.forEach((raw, idx) => {
@@ -80,6 +87,13 @@ export function parsePresentation(text, source = '') {
           def.classes[val] = members;
           break;
         }
+        case 'word': {
+          const written = val;
+          const result = (cols[2] || '').trim();
+          if (!written || !result) throw new PresentationError('@word needs the written form and its result: @word<TAB>aiku<TAB>aiku<TAB>note', n, source);
+          wordLines.push({ written, result, note: (cols[3] || '').trim(), line: n });
+          break;
+        }
         default: throw new PresentationError(`unknown directive @${key}`, n, source);
       }
       return;
@@ -97,6 +111,12 @@ export function parsePresentation(text, source = '') {
   def.label = def.label || def.id;
   def.field = def.field || `text_${def.id}`;
   if (!/^[\w.-]+$/.test(def.field)) throw new PresentationError(`@field "${def.field}" is not a usable comment key`, null, source);
+  for (const w of wordLines) {
+    const key = def.lowercase ? w.written.toLowerCase() : w.written;
+    if (def.words.has(key)) throw new PresentationError(`the word "${w.written}" is listed twice (@word)`, w.line, source);
+    def.words.set(key, w.result);
+  }
+  def.wordNotes = wordLines;
   compile(def);
   return def;
 }
@@ -140,6 +160,7 @@ function compile(def) {
 /** One word through the rules. `reading` is the raw analysis the user chose for it (lemma+Tag+...), for @when rules. */
 export function convertWord(def, word, reading = null) {
   let w = def.lowercase ? String(word).toLowerCase() : String(word);
+  if (def.words && def.words.has(w)) return def.words.get(w); // a word-level exception: given as written in the list
   for (const rule of def.rules) {
     if (rule.when && !(reading && rule.when.test(reading))) continue;
     w = w.replace(rule.re, () => rule.to);

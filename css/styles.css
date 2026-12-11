@@ -1967,3 +1967,7 @@ details.ci-rd-box > *:not(summary) { margin-top: 4px; }
   .tagref-items { grid-template-columns: 1fr; gap: 0; }
   .tagref-desc { margin-bottom: 6px; }
 }
+
+/* Settings > dictionary coverage (collapsed): entries per language pair, both directions */
+.dict-coverage-table th, .dict-coverage-table td { padding: 2px 8px; border-bottom: 1px solid var(--border); }
+.dict-coverage-table td.num { text-align: right; font-variant-numeric: tabular-nums; }

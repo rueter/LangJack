@@ -115,7 +115,7 @@ LangJack is built from a single unified codebase supporting three distribution t
    - **Touch & Mobile Optimized**: Responsive mobile layouts, swipeable token cards, touch-friendly tap targets, and touch selection handling.
 
 4. **Chromium on Android (Kiwi Browser, Lemur Browser, Yandex Browser)**
-   - Android Chromium browsers that support extensions can install `dist/langjack-v1.0.4-chrome.zip` directly to enable in-page touch text selection and dictionary lookup across all web pages.
+   - Android Chromium browsers that support extensions can install `dist/langjack-v1.0.5-chrome.zip` directly to enable in-page touch text selection and dictionary lookup across all web pages.
 
 ---
 
@@ -134,9 +134,9 @@ To build production-ready packages for all targets from the unified codebase:
 ```
 
 Generated packages will be in the `dist/` directory:
-- `dist/langjack-v1.0.4-chrome.zip` (Chrome Desktop & Chromium Android)
-- `dist/langjack-v1.0.4-firefox.xpi` (Firefox Desktop & Firefox for Android)
-- `dist/langjack-v1.0.4-android-pwa.zip` (Chrome on Android PWA)
+- `dist/langjack-v1.0.5-chrome.zip` (Chrome Desktop & Chromium Android)
+- `dist/langjack-v1.0.5-firefox.xpi` (Firefox Desktop & Firefox for Android)
+- `dist/langjack-v1.0.5-android-pwa.zip` (Chrome on Android PWA)
 
 ---
 
@@ -178,6 +178,12 @@ Lines starting with `#` are comments. Your own TSV, CSV, JSON or Lexc dictionari
 The bottom of the page shows the version (`js/version.js`; keep it equal to the manifests and to `CACHE_NAME` in `sw.js`, `node test/test_footer.js` checks that), a collapsible **What the morphological tags mean** list, and the acknowledgments (plain HTML in `index.html`, edit them there).
 
 The tag list is `data/tag-definitions.json`, made from the GiellaLT checkouts next to this repository by `node scripts/harvest-tags.mjs` (`--giellalt`, `--langs`, `--glossary` change where it reads and which languages). For each language it lists only the tags that reach the Constraint Grammar feed (`lang-xxx/src/cg3/generated-tag-list.cg3`) and takes their meaning from the `!!≈` documentation comments in `lang-xxx/src/fst/morphology/root.lexc`; a tag that language does not describe is described from `sme`, then `sma`, and a tag nobody describes is listed as such. Run it again after the lexc documentation changes.
+
+### Dictionary downloads and coverage
+
+*Settings > Dictionary Transducer* downloads the three UralicNLP dictionary transducers (`generator-gt-norm`, `analyser-gt-desc`, `analyser-gt-norm`, about 150 MB in all). Each covers different source languages, so all three are needed; a dropped connection is resumed with a Range request, one file that fails does not stop the others, and the lines under *Active Dictionary* say which transducers loaded (`✓`) and which did not (`✗` with the reason).
+
+The collapsed section *Dictionary coverage* shows, for the language pair you work with and for every other pair of a language, how many dictionary entries there are in each direction and in which file. The dictionary should hold each pair both ways, but a few pairs are thin in one direction (a `⚠` marks them). The numbers are `data/dictionary-coverage.json`, made by `node scripts/harvest-dictionary-coverage.mjs` from `dict1.lexc`, `dict2.lexc` and `dict3.lexc` in `../uralicNLP/dictionary-fst` (`--dir` changes where it reads); run it again when those sources change.
 
 ## Feature inventory data (`data/ud-feature-inventory.json`)
 
